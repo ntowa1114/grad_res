@@ -1,0 +1,164 @@
+\documentclass[dvipdfmx,a4j,12pt]{jsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hiresbb]{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{latexsym}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{url}
+\usepackage[dvipdfmx]{hyperref}%ハイパーリンク
+\usepackage{pxjahyper}%日本語ハイパーリンク
+\usepackage{seqsplit}
+\usepackage{cite}%参考文献
+\usepackage{listings,jlisting}%コードブロック
+\usepackage{morilab-thesis}
+\usepackage{boites}
+\usepackage{color}
+
+\let\olditemize\itemize
+\renewcommand{\itemize}{
+\olditemize
+\setlength{\itemsep}{1.2pt}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+}
+
+\def\Underline{\setbox0\hbox\bgroup\let\\\endUnderline}
+\def\endUnderline{\vphantom{y}\egroup\smash{\underline{\box0}}\\}
+\def\|{\verb|}
+
+\makeatletter
+\long\def\@makefntext#1{\parindent 1em\noindent
+\@hangfrom{\hbox to 1.8em{\hss$^{\@thefnmark}$}}#1}
+\makeatother
+
+\hypersetup{%
+hidelinks
+}
+
+\renewcommand{\lstlistingname}{リスト}
+\lstset{%
+    breaklines=true,
+    basicstyle={\ttfamily\scriptsize},
+    identifierstyle={\ttfamily\scriptsize},
+    commentstyle={\ttfamily\scriptsize},
+    keywordstyle={\ttfamily\scriptsize\bfseries},
+    stringstyle={\ttfamily\scriptsize},
+    frame={single},
+    columns=[l]{fullflexible},
+    keepspaces=true,
+    numbers=left,
+    xrightmargin=0zw,
+    xleftmargin=3zw,
+    numberstyle={\scriptsize},
+    stepnumber=1,
+    numbersep=1zw,
+    tabsize = 2,
+    showstringspaces=false,
+}
+
+\makeatletter
+\def\lst@lettertrue{\let\lst@ifletter\iffalse}
+\makeatother
+
+% 図の共通スタイル
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, font=\small},
+  srv/.style={box, minimum width=34mm, minimum height=11mm},
+  evil/.style={srv, fill=black!12, thick},
+  frame/.style={draw, rounded corners=3pt, inner sep=6pt},
+  legit/.style={-{Latex[length=2.2mm]}, thick},
+  mal/.style={-{Latex[length=2.2mm]}, thick, dashed},
+  lbl/.style={font=\footnotesize, fill=white, inner sep=1pt}
+}
+
+% 図が本文幅を超える場合だけ縮小する
+\newcommand{\fitfig}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand\tabularxcolumn[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\emergencystretch=2zw
+
+\thesistype{令和8年度 卒業論文}
+\title{{\fontsize{21truept}{30truept}\selectfont EC決済ページにおけるカード情報送信の\\[3truemm] 消費者側観測可能性の評価}}
+\etitle{{\fontsize{14truept}{20truept}\selectfont Evaluating Consumer-Side Observability of\\ Card Data Transmission on E-Commerce Payment Pages}}
+\affiliation{早稲田大学　基幹理工学部　情報理工学科}
+\supervisor{佐古 和恵  教授}
+\studentid{1W232263}
+\author{中牟田 斗和}
+
+\begin{document}
+
+\maketitle
+
+\begin{coverabstract}
+\input{section/0.abstract}
+\end{coverabstract}
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+\section{はじめに}\label{sec:introduction}
+\input{section/1.introduction}
+\FloatBarrier
+\newpage
+\section{背景}\label{sec:background}
+\input{section/2.background}
+\FloatBarrier
+\newpage
+\section{先行研究と本研究の位置づけ}\label{sec:related}
+\input{section/3.relatedwork}
+\FloatBarrier
+\newpage
+\section{観測モデルと研究課題}\label{sec:model}
+\input{section/4.model}
+\FloatBarrier
+\newpage
+\section{実験の設計と実装}\label{sec:design}
+\input{section/5.design}
+\FloatBarrier
+\newpage
+\section{実験結果}\label{sec:result}
+\input{section/6.result}
+\FloatBarrier
+\newpage
+\section{考察}\label{sec:discussion}
+\input{section/7.discussion}
+\FloatBarrier
+\newpage
+\section{まとめ}\label{sec:summary}
+\input{section/8.summary}
+
+\acknowledgement
+本論文の執筆にあたり，指導教員の佐古教授には多くのご指導ご鞭撻を賜りました．
+心から感謝申し上げます．
+また，早稲田大学佐古研究室の皆様にも，内容に関する議論や，論文のチェックなどさまざまな助言をいただきました．
+厚く御礼を申し上げ，感謝の意を表します．
+
+\newpage
+\bibliographystyle{unsrt}
+\bibliography{reference_main}
+
+\newpage
+\appendix
+\input{section/9.appendix}
+
+\end{document}

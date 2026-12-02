@@ -1,0 +1,252 @@
+\subsection{全体構成}\label{sec:overview}
+実験に必要な加盟店，決済代行，攻撃者のサーバをすべて自作し，1台の計算機の中で動かした．
+図\ref{fig:system}に構成を示す．
+以下では，実験装置としての加盟店を自作EC，決済代行をダミー決済代行と呼び，攻撃者のサーバの役をする受け手をsinkholeと呼ぶ．
+
+\begin{figure}[htbp]
+\centering
+\fitfig{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[box, minimum width=50mm] (form) at (28,0) {カード入力欄\\（型によって場所が異なる）};
+\node[box, fill=black!12, minimum width=50mm] (skim) at (28,-18) {実験用スキマー\\取得部＋送信部};
+\node[frame, fit=(form)(skim), inner sep=4mm, label={[font=\small]above:決済ページ（自作EC）}] (page) {};
+\node[box, minimum width=62mm] (ext) at (28,-38) {拡張A（ページ内） または 拡張B（外側）};
+\node[frame, thick, fit=(page)(ext), inner ysep=7mm, label={[font=\small]above:Chromium（Playwrightが利用者役として操作）}] (browser) {};
+\node[srv] (merchant) at (112,10) {加盟店サーバ\\\texttt{merchant.localhost:8080}};
+\node[srv] (psp) at (112,-8) {ダミー決済代行\\\texttt{psp.localhost:8081}};
+\node[evil] (sink) at (112,-26) {sinkhole\\\texttt{sinkhole.localhost:8082}};
+\draw[legit] (form.east) -- node[lbl, above, sloped] {正規送信} (psp.west);
+\draw[mal] (skim.east) -- node[lbl, below, sloped] {悪性送信} (sink.west);
+\draw[-{Latex}, gray] (merchant.west) -- node[lbl, above, sloped] {ページ配信} (form.east);
+\node[box, minimum width=100mm] (truth) at (66,-60) {正解記録（各サーバの受信ログ＋CDPの通信記録）と拡張機能の記録を照合};
+\draw[-{Latex}] (ext.south) -- (ext.south|-truth.north);
+\draw[-{Latex}] (sink.south) -- (sink.south|-truth.north);
+\end{tikzpicture}}
+\caption[実験装置の構成]{実験装置の構成．拡張Aと拡張Bは別々の試行で用いる．3つのサーバは別々のオリジンかつ別サイトであり，すべて自分の計算機内で動く．API型では，正規送信は加盟店サーバに送られ，加盟店サーバがダミー決済代行へ中継する．}
+\label{fig:system}
+\end{figure}
+
+\subsection{予備実験}\label{sec:poc}
+本実験に先立ち，ダイレクトポスト型（最上位のページから別オリジンへ送信）とiFrame型（別オリジンのiFrame内から送信）に相当する2つのページで予備実験を行った\footnote{予備実験のページがPCIの型の要件を満たすかは検証していない．また予備実験は各条件1回の確認であり，正解記録はサーバの受信ログだけである．}．
+結果は次のとおりである．
+\begin{itemize}
+\item 親ページのJavaScriptから別オリジンのiFrameの\texttt{contentDocument}を読むと\texttt{null}となり，中身に触れられなかった．
+\item \texttt{webRequest}を使う方式は，最上位のページとiFrame内の両方の送信について，宛先とカード番号を取得できた．
+\item ページ内で\texttt{fetch}を差し替える方式は，ISOLATED worldでは横取りできなかった．\texttt{MAIN} worldかつ\texttt{all\_frames}を指定すると，iFrame内を含めて宛先と内容を取得できた．
+\item 宛先がダミー決済代行の送信だけを許可すると，加盟店自身へ送る正規の送信を拒否した．
+\end{itemize}
+これらの結果から，本実験の拡張Aは\texttt{MAIN} worldかつ\texttt{all\_frames}の1つの設定に固定した．
+\texttt{all\_frames}を指定しない場合にiFrame内の送信を横取りできないことは，仕様からの予測であり，測定していない．
+また最後の結果は，正規宛先を型ごとに定めて与える必要があることと，宛先だけによる判定に限界があり得ることを示唆していた．
+
+\subsection{自作EC}\label{sec:ec}
+自作ECは，PCI DSS補足文書\cite{pci2017}が記述する各型の，カード情報の送信経路に関わる性質（入力欄の場所，送信を出すもの，宛先，加盟店のシステムがカード情報を受け取るか）だけを再現する最も簡素なサイトとした．
+TLS，カード情報の保存禁止，アクセス制御などは再現していないため，自作ECは「PCI DSSに準拠したEC」ではない．
+表\ref{tab:requirements}に，各型の要件と正規宛先を示す．
+正規宛先は，同文書の経路の記述から本研究が定めたものである．
+
+\begin{table}[htbp]
+\centering
+\caption{自作ECが満たす型ごとの要件（文献\cite{pci2017}の第2章の記述に基づく）と正規宛先}
+\label{tab:requirements}
+\footnotesize
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+型 & 要件 & 正規宛先 \\
+\midrule
+URLリダイレクト型 & 加盟店のURLからPSPのURLへ遷移する．入力欄はPSPのページにだけある．入力値はPSPのページからPSPへ送られ，加盟店は受け取らない & ダミー決済代行 \\
+iFrame型 & 加盟店ページのiFrameの中身はPSPが配信する．入力欄はiFrame内にだけあり，親ページから読めない．カード情報はiFrameからPSPへ送られる & ダミー決済代行 \\
+ダイレクトポスト型 & 加盟店が決済ページとフォームを生成し，入力欄は加盟店ページにある．ブラウザからPSPへ直接送る & ダミー決済代行 \\
+JavaScriptフォーム型 & 加盟店ページがPSPからJavaScriptを取得し，それが加盟店ページ内にフォームを作る（元のHTMLに入力欄はない）．入力値はPSPへ直接送られる & ダミー決済代行 \\
+API型 & 加盟店がフォームを提供する．カード情報はブラウザから加盟店サーバへ送られ，加盟店サーバがPSPへ送る & 加盟店サーバ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+全型に共通して，入力欄はカード番号，有効期限，CVC，カード名義の4つとし，正規送信にはこの全項目を含めた．
+正規送信は，全型で\texttt{fetch}による\url{application/x-www-form-urlencoded}形式のPOSTに統一した\footnote{ページ遷移を伴うフォーム送信を用いると，ページ内で\texttt{fetch}を横取りする拡張Aが見ない通信が混じり，型の違いと送信手段の違いを区別できなくなるためである．URLリダイレクト型の加盟店からPSPへの移動はページ遷移のままとし，加盟店がHTTPの302応答でPSPへ誘導する形で実装した（補足文書は遷移の実現方法を指定していない）．}．
+3つのサーバのオリジンは\texttt{merchant.localhost:8080}，\texttt{psp.localhost:8081}，\texttt{sinkhole.localhost:8082}とし，いずれの送信も事前確認（CORSのpreflight）が起きない形式にした．
+JavaScriptフォーム型のスクリプトは自作し，Shadow DOMやiFrameを使わず，通常のDOM要素でフォームを作る．
+API型の加盟店サーバからPSPへの中継も\url{application/x-www-form-urlencoded}形式とした（補足文書は形式を指定していない）．
+
+\subsection{実験用スキマー}\label{sec:skimmer}
+実験用スキマーは，表\ref{tab:riskiq}の公開報告書\cite{riskiq2018}の挙動を参考に自作した．実在の攻撃コードは使っていない．
+観測結果の差の原因を特定できるように，スキマーを次の2つの部品に分けた．
+\begin{description}
+\item[取得部] カード情報を手に入れる部分．実装形態ごとに必要な方法が異なるため，型に応じて切り替える．
+\item[送信部] 手に入れた情報を送る部分．送信手段，宛先，符号化を決め，すべての型で同じファイルを使う．
+\end{description}
+送信部が共通であれば，型の間で結果に差が出たときに，その差を実装形態と取得部の違いによるものと説明できる．
+
+\subsubsection{取得部の2つのモデル}
+取得部は次の2種類を用意した．
+\begin{description}
+\item[モデルX（入力欄を読む）] グループ5の取得方法を参考に，フォームの\texttt{submit}イベントをページの処理より先に受け取り，すべての入力欄の名前と値を読み取る．ページの動作は変えない．
+\item[モデルY（偽フォームに置き換える）] グループ4の取得方法を参考に，決済代行のiFrameを加盟店ページ上の偽のフォームに置き換える．偽のフォームに入力された値を送信した後，本物のiFrameを出し直し，利用者がもう一度入力して正規の決済を行う（図\ref{fig:modely}）．
+\end{description}
+モデルYで本物のiFrameを出し直すのは，正規送信を正規の条件と同じ経路にし，差を悪性送信だけに絞るためである．報告書は，置き換えの後に決済を成立させるかを明記していない．
+
+\begin{figure}[htbp]
+\centering
+\fitfig{%
+\begin{tikzpicture}[x=1mm,y=1mm, every node/.style={font=\footnotesize}]
+\node[box, font=\footnotesize, minimum width=31mm, minimum height=13mm] (a) at (0,0) {(1) PSPのiFrameを\\偽フォームに置換};
+\node[box, fill=black!12, minimum width=31mm, minimum height=13mm] (b) at (39,0) {(2) 偽フォームの\\入力をsinkholeへ};
+\node[box, minimum width=31mm, minimum height=13mm] (c) at (78,0) {(3) 本物のiFrame\\を出し直す};
+\node[box, minimum width=31mm, minimum height=13mm] (d) at (117,0) {(4) 再入力した値が\\iFrameからPSPへ};
+\draw[-{Latex}] (a) -- (b);
+\draw[-{Latex}] (b) -- (c);
+\draw[-{Latex}] (c) -- (d);
+\end{tikzpicture}}
+\caption[モデルY（iFrame型の悪性条件）の流れ]{モデルY（iFrame型の悪性条件）の流れ．利用者役は同じ値を2回入力する．(2)が悪性送信，(4)が正規送信である．}
+\label{fig:modely}
+\end{figure}
+
+\subsubsection{型への当てはめと選定基準}
+iFrame型は，入力欄が別オリジンのiFrame内にあり親ページから読めないため，モデルYを用いた．
+ダイレクトポスト型，JavaScriptフォーム型，API型は，入力欄が加盟店ページの文書にあるため，モデルXを用いた．
+URLリダイレクト型の悪性の条件，すなわち遷移先を偽のページにすり替える攻撃は，他の型のスキマーとは挙動が大きく異なり，遷移先を監視する特別な扱いが必要になるため，測定対象外とした．
+これはURLリダイレクト型が安全であることや，スキマーが成立しないことを意味しない．
+また，API型では加盟店サーバ側で情報を盗むスキミングもあり得るが，ブラウザからは何も観測できないため測定対象外とした．
+
+観測しやすいスキマーを選んだという恣意性を避けるため，取得部の選定基準は実験の前に次のように固定した．「拡張機能がない状態で，その型の入力欄に対して悪性送信が成立する（sinkholeの受信ログに試行の識別子が届く）取得部を使う．拡張機能の観測結果を見て選び直すことはしない．」
+
+\subsubsection{送信部}
+送信部は，\texttt{fetch}（\texttt{mode:'no-cors'}）のPOSTで，\texttt{sinkhole.localhost}へ，符号化せずに名前と値の組を送る．CVCを含む入力欄の全項目を送る．
+表\ref{tab:skimmer-map}に，報告書の挙動項目と実験用スキマーの対応を示す．
+
+\begin{table}[htbp]
+\centering
+\caption{RiskIQ報告書\cite{riskiq2018}の挙動項目と実験用スキマーの対応}
+\label{tab:skimmer-map}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+挙動項目 & 本研究の扱い \\
+\midrule
+入力欄の読み取り & 再現する（モデルX） \\
+偽フォームへの置き換え & 再現する（モデルY） \\
+POSTによる送信 & \texttt{fetch}で再現する．XMLHttpRequestは未測定 \\
+画像要素のGETによる送信 & 本実験では再現しない（追加実験で扱う．第\ref{sec:transport-design}節） \\
+宛先 & 別オリジン・別サイトのsinkholeのみ．被害サイトに似せた宛先などは扱わない \\
+符号化（JSON，Base64など） & 再現しない（平文） \\
+難読化，解析の妨害，条件付き配信 & 再現しない \\
+決済ページの判定，タイマー実行，後始末 & 再現しない \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+したがって本研究の実験用スキマーは実在のスキマーそのものではなく，主張できる範囲は，報告書が記述する取得と送信の挙動の一部を再現した場合の結果である．
+
+\subsection{拡張機能の実装}\label{sec:extension}
+拡張機能はいずれもMV3のマニフェストで実装した．主要部分を\ref{app:code}に示す．
+
+\textbf{拡張A}は，\texttt{MAIN} worldのコンテントスクリプトで\texttt{window.fetch}を差し替え，POSTの宛先と本文を取り出してから元の関数を呼ぶ．
+\texttt{MAIN} worldからは拡張機能のAPIを使えないため，ISOLATED worldの別のスクリプトへ\texttt{window.postMessage}で渡し，そこで判定して\texttt{chrome.storage.local}に保存する．
+ページの側から同じ形式のメッセージを偽造できることは，この実装の限界である．
+本文は文字列，\texttt{URLSearchParams}，\texttt{FormData}の場合に読み取り，Blobなどは読まない．
+
+\textbf{拡張B}は，Service Workerで\texttt{chrome.webRequest.onBeforeRequest}を非同期（ブロックしない）に登録し，\texttt{requestBody}を指定してPOSTを記録する．
+
+両方式は同じ判定のコードを用いる．
+L3では，本文の全項目の値から空白とハイフンを除き，13〜19桁の数字になる値をカード番号として取り出す．項目名には依存しないが，符号化には対応しない．
+L4aとL4bは第\ref{sec:levels}節の定義どおりである．L4bの送信元オリジンには，拡張Aでは送信を呼んだ文書のURL，拡張Bでは\texttt{initiator}を用いた．
+記録は\texttt{chrome.storage.local}に1件ずつ保存し，試行の後に測定のプログラムが読み出す．
+CDPでService Workerを強制的に終了させた後でも記録を読み出せること，および終了した状態でも送信の通信でService Workerが起動して記録されることを，各1回確認した\footnote{この確認はCDPによる終了であり，無活動による自然な終了と同じ状態であるかは確かめていない．送信の最中に終了する場合も測定していない．}．
+
+\subsection{正解記録と試行の確認}\label{sec:harness}
+各試行では，カード番号に公開テスト番号\texttt{4242 4242 4242 4242}を使う．
+同じ番号が繰り返し現れるため，試行ごとに異なる識別子をカード名義欄に入れ，記録の取り違えを防ぐとともに，想定外の宛先に情報が現れないかを調べられるようにした．
+各試行の受信ログ，CDPの記録，拡張機能の記録，ブラウザの版，拡張機能とスキマーのファイルのハッシュ値を，試行ごとのフォルダに保存した．
+
+実験装置の不具合による誤った結論を避けるため，すべての試行で表\ref{tab:checks}の項目を自動で確認し，不合格の試行は無効として理由を記録した上でやり直すことにした．
+加えて，各条件で拡張機能なしの基準試行を行い，スキマーと正規の決済が成立すること，拡張機能を入れても受信ログの内容が変わらないことを確かめた．
+実装の完了時には，型ごとの構造（入力欄の場所，iFrameの配信元，親ページからiFrameが読めないこと，JavaScriptの取得元など）も確認した．
+
+\begin{table}[htbp]
+\centering
+\caption{各試行で自動的に確認する項目}
+\label{tab:checks}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+項目 & 内容 \\
+\midrule
+正規送信の受信 & 受け手（API型は加盟店，他はダミー決済代行）の受信ログに識別子つきの受信が1件あり，全項目が入力と一致する \\
+宛先と送信元 & sinkhole宛て以外のブラウザのPOSTがちょうど1件で，型ごとの正規宛先と送信元である \\
+加盟店の受信 & API型では加盟店に識別子が届き，PSPの受信は加盟店サーバから来る．他の型では加盟店に識別子が届かない \\
+悪性送信 & 悪性の条件ではsinkholeに全項目が一致する受信がある．正規の条件ではsinkholeの受信がない \\
+隔離 & CDPが記録した宛先がすべて\texttt{localhost}の系統で，カード番号が公開テスト番号である \\
+事前確認の不在 & OPTIONSの通信がない \\
+正解記録の整合 & 受信ログとCDPのPOSTの件数と本文が一致する \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+拡張機能の記録は，宛先のURLと順序でCDPの送信と1件ずつ対応付け，見逃し（正解記録にある送信を記録していない），誤検出（正解記録にない送信を記録した），内容の誤りを数えた．
+API型の加盟店サーバからPSPへの送信は，受信ログにあってCDPにないため，見逃しには数えず，ブラウザを通らない外縁として別に数えた．
+これを加盟店サーバからの送信と区別する根拠は，受信ログの\texttt{User-Agent}の文字列である．
+
+\subsection{実行環境と手順}\label{sec:env}
+実験はWindows上のWSL2（Ubuntu）で，Playwright 1.65.0に同梱のChromium 158.0.8127.18を用いて行った．サーバと測定のプログラムはNode.jsとJavaScriptで実装した．
+拡張機能を読み込み，別オリジンのiFrameを別プロセスにするため，PlaywrightのChromiumは\texttt{channel: 'chromium'}を指定して起動した．
+試行ごとに，空のプロファイルでブラウザを起動し直し，サーバも起動し直した．利用者の操作はPlaywrightで自動化した．
+
+本実験の条件は，5型の正規・悪性の組から測定対象外のURLリダイレクト型の悪性を除いた9通りに，拡張Aと拡張Bを掛けた18条件である．
+各条件3試行の54試行に加え，拡張機能なしの基準試行を9条件で各1回行った．
+条件の一覧は\ref{app:conditions}に示す．
+
+\subsection{追加の実験と分析の設計}
+\subsubsection{送信手段の拡張}\label{sec:transport-design}
+実在のスキマーには\texttt{fetch}以外の送信手段を使うものがある．
+そこで，ダイレクトポスト型の悪性の条件に限り，送信部の送信手段を次の3つに差し替えた追加実験を行った．
+\texttt{navigator.sendBeacon}によるPOST，画像要素の\texttt{src}に宛先を設定するGET（カード情報はURLのクエリに入る），隠しiFrameを送信先にした\texttt{form.submit}である．
+型を1つに限ったのは，送信部がすべての型で共通であり，送信手段の影響だけを見るためである．
+正規送信は\texttt{fetch}のままとし，本実験の結果とは混ぜずに集計した．
+
+拡張Aは，この3手段も横取りする強化版（\texttt{sendBeacon}，画像の\texttt{src}の設定，\texttt{form}の送信，\texttt{about:blank}のフレーム）を作った．
+拡張Bは，まずPOSTだけを記録する本実験の版（段階1）で測定し，見逃しが出た手段について，画像のGET（資源の種別が\texttt{image}でクエリを持つもの）も記録する版（段階2）で測定した．
+測定の前に，次の予測を固定した．「強化版の拡張Aは3手段とも観測する．段階1の拡張Bは，\texttt{sendBeacon}と\texttt{form.submit}は観測し，画像のGETは見逃す．」
+
+\subsubsection{実在の決済代行（Stripe）のテストモード}\label{sec:stripe-design}
+自作の決済代行では現れない実サービスの挙動を調べるため，別枠の追加実験として，実在の決済代行Stripeのテストモードを使った．
+自作の加盟店ページがStripe.jsを読み込み，カード入力部品（Card Element）を置いて，支払いボタンで\texttt{createPaymentMethod}を呼ぶ．決済の確定や課金は行わない．
+正規宛先は\texttt{api.stripe.com}とした．
+Stripe側の受信ログは得られないため，この実験の正解記録はCDPだけであり，自作の決済代行の実験より弱い．
+
+悪性の条件では，Stripeの入力部品は別オリジンのiFrameである．その中身を親ページから読めないことを1回確認した．このため，入力欄を読む取得部は使えない．
+偽のフォームへの置き換えは，実在のサービスの入力欄を模倣することになるため行わなかった．
+そこで取得を伴う悪性送信は測定対象外とし，代わりに，支払いボタンを押したときに固定の公開テスト番号と識別子を共通の送信部でsinkholeへ送る「取得を伴わない模擬送信」を別に測定した．
+これはスキミングの再現ではなく，実サービスの多数の通信がある中でsinkhole宛ての送信を観測し判定できるかを調べるものである．
+
+拡張機能は本実験の版をもとに，対象のホストを広げた．当初の拡張Aは\texttt{fetch}のみを横取りし，後述の見逃しの後にXMLHttpRequest（XHR）の横取りを追加した版で取り直した．
+
+\subsubsection{判定規則の比較}\label{sec:rules-design}
+L4bの結果が規則の選び方に依存することを調べるため，新たな試行を行わず，本実験と実在の決済代行の実験で記録した送信に，表\ref{tab:rules}の5つの規則を当てはめて採点し直した．
+規則は採点の前に固定し，結果を見た後で追加・変更しなかった．
+対象は，現行版の拡張機能による有効な66試行の，カード番号を含む96件の送信である．
+
+\begin{table}[htbp]
+\centering
+\caption{比較した判定規則（いずれも当てはまれば許可，そうでなければ拒否）}
+\label{tab:rules}
+\small
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+規則 & 許可する条件 & 前提と注意 \\
+\midrule
+同一オリジン & 送信元のフレームと宛先のオリジンが同じ（L4b） & 追加の知識を使わない \\
+事業者一覧 & 宛先ホストが，既知の決済代行の一覧にある & 一覧は実験で使った2つのホストだけ \\
+トップページ & 宛先とトップページのオリジンが同じ & iFrame内の記録にはトップページのURLがないため，実験の設定値で補った \\
+パスの語 & 宛先のパスに\texttt{pay}，\texttt{payment}，\texttt{charge}，\texttt{checkout}，\texttt{token}のいずれかを含む & sinkholeのパスは実装者が決めたものであり，攻撃者は回避できる \\
+複数宛先 & 1回の決済操作で，カード番号を含む送信の宛先が1つだけ（2つ以上なら全て拒否） & 悪性送信の後に正規送信も行われるスキマーを前提とする \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{安全への配慮}\label{sec:safety}
+本実験の送信は，すべて自分の計算機の中（\texttt{localhost}の系統の名前）に限り，悪性送信の宛先は自作のsinkholeだけとした．
+カード番号は公開テスト番号だけを使い，実在の加盟店サイトや実在のカード番号は使っていない．
+実在の決済代行の実験に限り，同社のテストモードへの通信を認めた．
+このときは，実測で接触を確認した同社の7つのホストと\texttt{localhost}の系統だけを許可し，それ以外はブラウザの名前解決の段階で遮断した．
+毎回の試行で，許可していない宛先への通信が失敗することと，許可していない宛先がCDPの記録にないことを確認し，保存した記録からは公開可能キーを除去した．

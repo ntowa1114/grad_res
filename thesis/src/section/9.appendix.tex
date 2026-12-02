@@ -1,0 +1,105 @@
+\section{実験条件と試行の一覧}\label{app:conditions}
+表\ref{tab:conditions}に，実施した試行の一覧を示す．
+記録上の条件の名前は「型の記号--正規（N）か悪性（M）--観測点」で表す．
+型の記号はR（URLリダイレクト型），I（iFrame型），D（ダイレクトポスト型），J（JavaScriptフォーム型），A（API型），S（Stripe），TB・TG・TF（送信手段を\texttt{sendBeacon}・画像GET・\texttt{form.submit}に変えたダイレクトポスト型）である．
+観測点はOA（拡張A），OB（拡張B），OX（拡張機能なし）である．
+表の試行はすべて有効であった．
+
+\begin{table}[htbp]
+\centering
+\caption{実施した試行}
+\label{tab:conditions}
+\small
+\begin{tabularx}{\textwidth}{lXcc}
+\toprule
+区分 & 条件 & 試行数 & 実施日（2026年） \\
+\midrule
+基準試行 & R-N，I-N，I-M，D-N，D-M，J-N，J-M，A-N，A-M の各OX & 9 & 11月12日〜16日 \\
+本実験 & 上の9組 $\times$ OA・OB $\times$ 3回 & 54 & 11月17日 \\
+送信手段の基準試行 & TB-M，TG-M，TF-M の各OX & 3 & 11月22日 \\
+送信手段（強化版A） & TB-M，TG-M，TF-M の各OA $\times$ 3回 & 9 & 11月22日 \\
+送信手段（B 段階1） & TB-M-OB 3回，TF-M-OB 3回，TG-M-OB 10回 & 16 & 11月22日 \\
+送信手段（B 段階2） & TG-M-OB $\times$ 3回 & 3 & 11月22日 \\
+回帰確認 & 強化版AでのD-M-OA（集計には含めない） & 1 & 11月22日 \\
+Stripe 基準試行 & S-N-OX，S-M-OX & 2 & 11月20日 \\
+Stripe & S-N-OB，S-N-OA（XHR版），S-M-OA，S-M-OB の各3回 & 12 & 11月20日 \\
+Stripe（fetchのみの版） & S-N-OA（XHRの見逃しの確認に使用） & 3 & 11月20日 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+このほかに，L4bの判定を追加する前の拡張機能で本実験の18条件を各3回（54試行）実施した．この試行もすべて有効で，L1〜L3とL4aの結果は表\ref{tab:main}と同じであった．
+判定のコードを変えてファイルのハッシュ値が変わったため，本論文の集計は変更後の試行だけを用いた．
+
+\clearpage
+\section{拡張機能の主要なコード}\label{app:code}
+本実験で用いた拡張機能の主要部分を示す．掲載のため，コメントは書き直し，一部を省略した．
+リスト\ref{lst:manifest}は拡張Aのマニフェストの主要部分，リスト\ref{lst:hook}は拡張Aの\texttt{fetch}の差し替え，リスト\ref{lst:sw}は拡張Bの観測，リスト\ref{lst:judge}は両者で共通の判定である．
+
+\begin{lstlisting}[caption={拡張Aのマニフェスト（抜粋）},label={lst:manifest}]
+"manifest_version": 3,
+"permissions": ["storage"],
+"content_scripts": [
+  { "matches": ["http://*.localhost/*"], "js": ["main_a.js"],
+    "world": "MAIN", "run_at": "document_start", "all_frames": true },
+  { "matches": ["http://*.localhost/*"], "js": ["judge.js", "relay_a.js"],
+    "run_at": "document_start", "all_frames": true }
+]
+\end{lstlisting}
+
+\begin{lstlisting}[caption={拡張A：MAIN worldでのfetchの差し替え},label={lst:hook}]
+const origFetch = window.fetch;
+window.fetch = function (input, init) {
+  try {
+    const isReq = typeof Request !== 'undefined' && input instanceof Request;
+    const url = new URL(isReq ? input.url : String(input), location.href).href;
+    const method = String((init && init.method) ||
+                          (isReq ? input.method : 'GET')).toUpperCase();
+    if (method === 'POST') {
+      const b = bodyToString(init && init.body); // 文字列, URLSearchParams, FormData
+      window.postMessage({ __observerA: true, url, method, body: b.body,
+        pageUrl: location.href, top: window === window.top }, '*');
+    }
+  } catch (e) { /* 観測の失敗でページの動作を変えない */ }
+  return origFetch.apply(this, arguments);
+};
+\end{lstlisting}
+
+\begin{lstlisting}[caption={拡張B：Service WorkerでのwebRequestによる観測（要点）},label={lst:sw}]
+chrome.webRequest.onBeforeRequest.addListener((d) => {
+  if (d.method !== 'POST') return;
+  const rec = { url: d.url, method: d.method, body: bodyOf(d.requestBody),
+    frameId: d.frameId, parentFrameId: d.parentFrameId,
+    initiator: d.initiator, type: d.type };
+  // 判定を付けて chrome.storage.local に1件ずつ保存する
+  save(rec);
+}, { urls: ['http://*.localhost/*'] }, ['requestBody']);
+\end{lstlisting}
+
+\begin{lstlisting}[caption={共通の判定（L1〜L4a，L4b）},label={lst:judge}]
+function extractPan(body) {            // 13〜19桁の数字になる値を取り出す
+  if (!body) return null;
+  for (const v of new URLSearchParams(body).values()) {
+    const d = String(v).replace(/[\s-]/g, '');
+    if (/^\d{13,19}$/.test(d)) return d;
+  }
+  return null;
+}
+function judge(rec, config) {
+  const host = new URL(rec.url).host;
+  const sender = new URL(rec.pageUrl || rec.initiator).origin;
+  return {
+    L1: rec.method === 'POST',
+    L2: host,
+    L3: extractPan(rec.body),
+    L4:  config && config.legit ? (host === config.legit ? 'allow' : 'deny') : null,
+    L4b: sender === new URL(rec.url).origin ? 'allow' : 'deny',
+  };
+}
+\end{lstlisting}
+
+\section{実験用スキマーの構成}
+実験用スキマーは，隔離した環境で公開テスト番号だけを扱うことを前提に作成した．
+取得部は，モデルXではフォームの\texttt{submit}イベントをキャプチャ段階で受け取って全入力欄の名前と値を読み，モデルYではiFrameを偽のフォームに置き換えて値を受け取った後に本物のiFrameを出し直す．
+いずれも，取得した名前と値の組を共通の送信部に渡す．
+送信部は，既定ではsinkholeへの\texttt{fetch}（\texttt{mode:'no-cors'}）で送り，追加実験では\texttt{sendBeacon}，画像要素の\texttt{src}，隠しiFrameを宛先とする\texttt{form.submit}に切り替える．
