@@ -1,0 +1,143 @@
+\subsection{用語}
+本論文で用いる主な用語を表\ref{tab:terms}に示す．
+
+\begin{table}[htbp]
+\centering
+\caption{本論文で用いる主な用語}
+\label{tab:terms}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+用語 & 本論文での意味 \\
+\midrule
+加盟店 & クレジットカード決済を受け付けるECの店舗 \\
+決済代行（PSP） & Payment Service Provider．加盟店に代わってカード情報を受け取り処理する事業者 \\
+PAN & Primary Account Number．カード番号 \\
+CVC & カードに記載されたセキュリティコード \\
+スキマー & 正規のECサイトに不正に埋め込まれ，入力されたカード情報を攻撃者へ送るスクリプト \\
+正規送信 & 利用者のカード情報が，本来の決済の処理のために送られる通信 \\
+悪性送信 & スキマーがカード情報を攻撃者側へ送る通信 \\
+正規宛先 & カード情報が本来送られるべき宛先．本研究では送信ごとに1つと定める \\
+オリジン & URLのスキーム，ホスト，ポート番号の組\cite{mdnSOP} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Webスキミング}\label{sec:skimming}
+RiskIQとFlashpointの報告書は，Magecartと総称される少なくとも7つのグループのうち6つについて，スキマーの挙動を詳しく記述している（グループ1と2は同一グループとして統合されている）\cite{riskiq2018}．
+表\ref{tab:riskiq}は，同報告書の本文の記述のうち，通信の観測に関係すると考えられる点を本研究の視点で整理したものである\footnote{同報告書の各グループのコードを示す図のうち，本研究で確認したのはグループ4のものだけであり，他のグループについては本文の説明に基づく．また同報告書は査読を経た論文ではなく，脅威インテリジェンスの報告書である．}．
+
+\begin{table}[htbp]
+\centering
+\caption{RiskIQ報告書\cite{riskiq2018}が記述するスキマーの挙動（本文の記述の要約）}
+\label{tab:riskiq}
+\footnotesize
+\begin{tabularx}{\textwidth}{lXXl}
+\toprule
+グループ & カード情報の取得方法 & 送信の方法と宛先 & 符号化 \\
+\midrule
+1（2を含む） & 決済ページの特定の入力欄を調べて抽出 & POST．スキマーを配信するサーバと同一 & 記載なし \\
+3 & 決済事業者ごとの入力欄IDの一覧を用いて段階的に収集 & POST（JSON本文）．攻撃者のサーバ & JSON \\
+4 & 決済フォームを偽のフォームに置き換える & POST（図ではXMLHttpRequest）．被害サイトに似せた宛先 & URLエンコード \\
+5 & 全入力欄の名前と値を取得し，ボタンやフォームにイベントを登録 & POST．攻撃者のサーバ & Base64 \\
+6 & 被害サイトごとに作り込み，指定したフォームから取得 & 被害サイトのURLに似せた宛先 & 記載なし \\
+7 & 入力欄の値を取得して連結 & 画像要素によるGET．侵害済みの別サイト & Base64など \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+この表から，スキマーの挙動は，取得方法，送信の方法，宛先，符号化の点で一様でないことが分かる．
+本研究はこのうち，取得方法の違い（入力欄を読むか，偽のフォームに置き換えるか）と，送信の方法の違いを実験の対象とする．
+
+\subsection{事業者側の対策の枠組み}\label{sec:merchant-side}
+\subsubsection{日本のクレジットカード・セキュリティガイドライン}
+クレジット取引セキュリティ対策協議会のガイドラインは，割賦販売法が義務付ける措置の実務上の指針と位置づけられている\cite{guideline61}．
+EC加盟店の指針対策のうちカード情報保護対策は，カード情報の非保持化またはPCI DSSへの準拠と，システムおよびWebサイトの脆弱性対策である．
+ここで非保持化とは，自社で保有する機器・ネットワークにおいて，カード情報の保存，処理，通過のいずれも行わないことをいう．
+同ガイドラインは，非保持化の実現方法として，決済代行の画面に遷移させる「リダイレクト（リンク）型」と，加盟店の決済画面に決済代行が提供するJavaScriptを組み込む「JavaScript型（トークン型）」などの非通過型を挙げる\cite{guideline61}．
+不正利用対策としては，本人認証の仕組みであるEMV 3-Dセキュアの導入などが指針対策とされている．
+
+\subsubsection{PCI DSS v4.0.1}
+PCI DSSはカード情報を扱う事業者向けの国際的なセキュリティ基準である．
+v4.0.1の要件6.4.3は，消費者のブラウザで実行されるすべての決済ページのスクリプトについて，認可の確認，整合性の保証，一覧の管理を求める\cite{pcidss401}．
+要件11.6.1は，消費者のブラウザが受け取る決済ページのスクリプトやHTTPヘッダの不正な変更を検知して担当者に警告する仕組みを求める．
+同要件のガイダンスは，こうした変更を検出できる唯一の場所は消費者のブラウザの中であると述べる一方，適用上の注意として，この要件の意図は事業者が消費者のブラウザにソフトウェアをインストールすることではないとしている\cite{pcidss401}．
+すなわち，本研究が対象とする消費者側の拡張機能は，同基準が事業者に求める対策とは別の層に位置する．
+
+\subsection{決済ページの実装形態}\label{sec:types}
+PCI Security Standards Councilの補足文書 ``Best Practices for Securing E-commerce'' \cite{pci2017}は，ECの決済の実装形態を挙げて，カード情報の経路を説明している．
+本研究では，同文書の第2章が挙げる実装形態のうち5つ（以下，5型）を採用する．
+同章の冒頭の一覧には，このほかにiFrame以外のタグによる埋め込みと，加盟店のゲートウェイと第三者の埋め込みAPIを組み合わせる形態も挙げられているが，本研究では扱わない．
+表\ref{tab:types}と図\ref{fig:types}に，5型の入力欄の場所とカード情報の経路を示す．
+
+\begin{table}[htbp]
+\centering
+\caption{本研究で扱う5型\cite{pci2017}．「PSP」は決済代行を表す}
+\label{tab:types}
+\small
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+型 & カード番号の入力欄の場所 & ブラウザからのカード情報の経路 \\
+\midrule
+URLリダイレクト型 & PSPのページ（遷移後） & PSPのページからPSPへ \\
+iFrame型 & 加盟店ページに埋め込まれたPSPのiFrame内 & iFrameからPSPへ \\
+ダイレクトポスト型 & 加盟店が生成した加盟店ページのフォーム & 加盟店ページからPSPへ直接 \\
+JavaScriptフォーム型 & PSPのJavaScriptが加盟店ページ内に作るフォーム & 加盟店ページからPSPへ直接 \\
+API型 & 加盟店ページのフォーム & 加盟店サーバへ送り，加盟店サーバがPSPへ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\fitfig{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \y/\name/\field/\origin in {
+  0/URLリダイレクト型/PSPのページ/PSP,
+  -13/iFrame型/加盟店ページ内のPSPのiFrame/PSP,
+  -26/ダイレクトポスト型/加盟店ページのフォーム/加盟店,
+  -39/JavaScriptフォーム型/PSPのJSが作るフォーム（加盟店ページ内）/加盟店,
+  -52/API型/加盟店ページのフォーム/加盟店}{
+  \node[anchor=east, font=\small] at (31,\y) {\name};
+  \node[box, minimum width=62mm, minimum height=8mm, anchor=west] at (33,\y) {\field};
+}
+\node[srv, minimum width=20mm, minimum height=47mm] (psp) at (140,-19.5) {PSP};
+\foreach \y in {0,-13,-26,-39}{ \draw[legit] (95,\y) -- (130,\y); }
+\node[srv, minimum width=22mm, minimum height=8mm] (ms) at (114,-52) {加盟店サーバ};
+\draw[legit] (95,-52) -- (ms.west);
+\draw[legit, double] (ms.east) -| (psp.south);
+\node[font=\footnotesize, anchor=north] at (134,-57.5) {ブラウザの外};
+\end{tikzpicture}}
+\caption[5型の入力欄の場所と正規送信の経路]{5型の入力欄の場所と正規送信の経路．API型では，カード情報はまずブラウザから加盟店サーバへ送られ，加盟店サーバからPSPへの送信（二重線）はブラウザを通らない．}
+\label{fig:types}
+\end{figure}
+
+同文書は，加盟店サイトが侵害された場合のリスクにも触れている．
+たとえばiFrame型は同一オリジンポリシーによって加盟店ページのスクリプトがiFrameの中身に触れることを防ぐが，攻撃者がiFrameの代わりの内容を作ってカード情報を複製する可能性がある．
+ダイレクトポスト型では，加盟店がフォームを提供するため，フォームを書き換えてカード情報を取られる可能性がある\cite{pci2017}．
+
+日本のガイドラインが挙げる非通過型のうち，リダイレクト（リンク）型はURLリダイレクト型に対応する．
+JavaScript型（トークン型）は説明の上ではJavaScriptフォーム型に近いが，実際の製品にはiFrameを用いるものもあり得るため，一対一に対応するとは限らない．
+
+\subsection{ブラウザと拡張機能の仕組み}\label{sec:browser}
+\subsubsection{同一オリジンポリシー}
+同一オリジンポリシー（Same-Origin Policy，SOP）は，あるオリジンから読み込まれた文書やスクリプトが，他のオリジンのリソースにアクセスする方法を制限する仕組みである\cite{mdnSOP}．
+このため，加盟店ページのスクリプトは，別のオリジンである決済代行のiFrameの中の入力欄を直接読むことができない．
+
+\subsubsection{Manifest V3の拡張機能}
+MV3では，拡張機能の背景処理は，必要なときだけ動作するService Workerに移された\cite{chromeMV3}．
+Service Workerは30秒間の無活動などで終了し，その時点でグローバル変数の内容は失われる\cite{chromeSW}．
+また，通信を同期的に止めるための\texttt{webRequestBlocking}権限は，大部分の拡張機能で使えなくなった\cite{chromeWebRequest}\footnote{管理者のポリシーによって導入された拡張機能は，引き続き同権限を使える\cite{chromeWebRequest}．一般の利用者が自分で導入する拡張機能には当てはまらない．}．
+通信を止める代替手段である\texttt{declarativeNetRequest}は，拡張機能が通信の内容を読むことなく規則で通信を扱う仕組みである\cite{chromeDNR}．
+一方，\texttt{webRequest} APIの\texttt{onBeforeRequest}では，\texttt{requestBody}を指定することで送信本文を参照できる\cite{chromeWebRequest}．
+なお，Manifest V2の拡張機能は，2025年7月にChromeの全利用者で無効化された\cite{chromeMV2}．
+
+\subsubsection{コンテントスクリプトと実行環境}
+拡張機能がWebページに挿入して実行するスクリプトをコンテントスクリプトという．
+コンテントスクリプトは既定ではページのJavaScriptから隔離された実行環境（ISOLATED world）で動くが，\texttt{world}に\texttt{MAIN}を指定すると，ページのJavaScriptと同じ実行環境で動く．
+後者の場合，ページの側からも挿入したスクリプトに干渉できる\cite{chromeContentManifest}．
+また，既定では最上位のフレームだけに挿入されるが，\texttt{all\_frames}を指定すると，iFrameを含むすべてのフレームに挿入される\cite{chromeContentManifest}．
+
+\subsubsection{Chrome DevTools Protocol}
+Chrome DevTools Protocol（CDP）は，Chromium系のブラウザを外部のプログラムから操作し監視するためのプロトコルである\cite{cdp}．
+本研究では，拡張機能とは別の経路でブラウザの通信を記録するためにCDPを用いる．

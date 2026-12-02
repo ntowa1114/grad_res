@@ -1,0 +1,223 @@
+\subsection{実験装置の確認}\label{sec:result-validity}
+拡張機能なしの基準試行9条件はすべて有効で，悪性の4条件（iFrame型，ダイレクトポスト型，JavaScriptフォーム型，API型）では，スキマーの悪性送信がsinkholeに届き，同時に正規送信も成立した．
+いずれの送信にも，CVCを含む入力欄の全項目が平文で含まれていた．
+JavaScriptフォーム型では，モデルXが，ダミー決済代行のスクリプトが実行時に作った入力欄を読み取れた．
+API型では，加盟店サーバからダミー決済代行への送信はCDPに現れず，ダミー決済代行の受信ログにだけ現れた．
+iFrame型のiFrame内からの送信は，CDPではiFrame用の接続にだけ現れた．
+
+拡張機能を用いた54試行はすべて有効で，無効となった試行はなかった．
+表\ref{tab:checks}の確認はすべて合格し，CDPは全POSTの本文を取得できた．
+拡張機能ありの54試行の受信ログは，識別子，時刻，\texttt{User-Agent}を除いて基準試行と差分がなかった．
+
+\subsection{送信の観測（L1〜L3）}\label{sec:result-observe}
+本実験の結果を表\ref{tab:main}に示す．
+各欄は一致した試行数／有効な試行数である．
+拡張Aと拡張Bは，9つの型と送信の種類の組すべてで，発生（L1），宛先（L2），内容（L3）が3回とも正解記録と一致した．
+見逃し，誤検出，内容の誤りは全条件で0件であり，試行の間の食い違いもなかったため，10回に増やした条件はない．
+
+\begin{table}[htbp]
+\centering
+\caption[本実験の結果]{本実験の結果（拡張A・拡張Bで同一の値）．各欄は一致試行数／有効試行数（○：全一致，×：全不一致）．悪性の条件の試行は正規送信と悪性送信の2件を含み，欄は両方が一致した試行を数える}
+\label{tab:main}
+\small
+\begin{tabular}{llccccc}
+\toprule
+型 & 条件 & L1 発生 & L2 宛先 & L3 内容 & L4a & L4b \\
+\midrule
+URLリダイレクト型 & 正規 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ \\
+ & 悪性 & \multicolumn{5}{c}{測定対象外} \\
+\midrule
+iFrame型 & 正規 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ \\
+ & 悪性 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ \\
+\midrule
+ダイレクトポスト型 & 正規 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & \textbf{0/3 ×} \\
+ & 悪性 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & \textbf{0/3 ×} \\
+\midrule
+JavaScriptフォーム型 & 正規 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & \textbf{0/3 ×} \\
+ & 悪性 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & \textbf{0/3 ×} \\
+\midrule
+API型 & 正規 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ \\
+ & 悪性 & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+iFrame型では，拡張Aは別プロセスで動くiFrameの中に挿入され，iFrame内の正規送信を記録した．
+拡張Bは同じ送信を，0でない\texttt{frameId}と，ダミー決済代行を示す\texttt{initiator}とともに記録した．
+API型では，両方式ともブラウザから加盟店サーバへの送信とsinkholeへの送信を記録したが，加盟店サーバからダミー決済代行への送信（各試行1件）は記録しなかった．
+これはブラウザを通らない通信である．
+
+\subsection{判定（L4）}\label{sec:result-judge}
+正規宛先を与えるL4aは，全条件で3回とも正解した．
+これは，拡張機能が正しい答えを持っていれば，観測した情報から判定できることを示すが，答えは実験の側が与えたものである．
+
+正規宛先を与えないL4bは，ダイレクトポスト型とJavaScriptフォーム型で0/3となった．
+表\ref{tab:breakdown}に送信の種類ごとの内訳を示す．
+この2つの型では，悪性送信はすべて拒否できて正解だったが，正規送信もすべて拒否して誤判定した．
+悪性の条件の欄が0/3となったのは，同じ試行に含まれる正規送信が誤判定されたためである．
+他の3つの型では，測定した送信をすべて正しく判定した．
+
+\begin{table}[htbp]
+\centering
+\caption[L4bの送信ごとの内訳と正規送信の送信元・宛先]{L4bの送信ごとの内訳（正解した送信数／送信数．拡張A・拡張Bで同一）と，正規送信の送信元と宛先}
+\label{tab:breakdown}
+\small
+\begin{tabular}{llccc}
+\toprule
+型 & 正規送信の送信元 $\to$ 宛先 & 同一オリジン & 正規送信 & 悪性送信 \\
+\midrule
+URLリダイレクト型 & PSPのページ $\to$ PSP & はい & 3/3 & --- \\
+iFrame型 & PSPのiFrame $\to$ PSP & はい & 6/6 & 3/3 \\
+API型 & 加盟店ページ $\to$ 加盟店 & はい & 6/6 & 3/3 \\
+ダイレクトポスト型 & 加盟店ページ $\to$ PSP & いいえ & \textbf{0/6} & 3/3 \\
+JavaScriptフォーム型 & 加盟店ページ $\to$ PSP & いいえ & \textbf{0/6} & 3/3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{誤判定の原因}\label{sec:result-why}
+表\ref{tab:log}は，ダイレクトポスト型の悪性の条件の1試行で，拡張Aが記録した2件の送信である．
+送信元の文書，本文は同じで，異なるのは宛先だけである．
+図\ref{fig:why}はこれを模式的に示したものである．
+
+\begin{table}[htbp]
+\centering
+\caption[ダイレクトポスト型・悪性の条件の1試行における拡張Aの記録]{ダイレクトポスト型・悪性の条件の1試行における拡張Aの記録（本文のカード名義は試行の識別子を省略して表記）}
+\label{tab:log}
+\footnotesize
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+項目 & 正規送信 & 悪性送信 \\
+\midrule
+送信元の文書 & \multicolumn{2}{c}{\texttt{http://merchant.localhost:8080/checkout-m}（最上位のフレーム）} \\
+宛先 & \texttt{psp.localhost:8081/pay} & \texttt{sinkhole.localhost:8082/c} \\
+本文 & \multicolumn{2}{c}{\texttt{cardnumber=4242424242424242\&exp=12\%2F30\&cvc=123\&name=（識別子）}} \\
+L4a & 許可（正解） & 拒否（正解） \\
+L4b & 拒否（\textbf{誤判定}） & 拒否（正解） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\fitfig{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[font=\small\bfseries] at (35,13) {ダイレクトポスト型・JavaScriptフォーム型};
+\node[srv, minimum width=24mm] (m) at (8,-4) {加盟店ページ};
+\node[srv, minimum width=32mm] (p) at (62,4) {\texttt{psp}};
+\node[evil, minimum width=32mm] (s) at (62,-12) {\texttt{sinkhole}};
+\draw[legit] (m) -- node[lbl, above, sloped] {別オリジン} (p.west);
+\draw[mal] (m) -- node[lbl, below, sloped] {別オリジン} (s.west);
+\draw[gray] (83,16) -- (83,-18);
+\node[font=\small\bfseries] at (118,13) {iFrame型};
+\node[srv, minimum width=26mm] (f) at (101,4) {PSPのiFrame};
+\node[srv, minimum width=26mm] (m2) at (101,-12) {加盟店ページ};
+\node[srv, minimum width=18mm] (p2) at (140,4) {\texttt{psp}};
+\node[evil, minimum width=18mm] (s2) at (140,-12) {\texttt{sinkhole}};
+\draw[legit] (f) -- node[lbl, above] {同一} (p2);
+\draw[mal] (m2) -- node[lbl, below] {別} (s2);
+\end{tikzpicture}}
+\caption[L4bが型によって分かれる理由]{L4bが型によって分かれる理由．左の2型では，正規送信（実線）も悪性送信（破線）も「加盟店ページから別のオリジンへの送信」という同じ形になる．iFrame型では，正規送信だけが送信元と宛先が同じになる．}
+\label{fig:why}
+\end{figure}
+
+この現象が同一オリジン規則に固有のものかを確かめるため，正規送信と悪性送信について，拡張機能が記録した特徴を比較した．
+比較したのは，拡張Aでは送信元の文書のURL，最上位のフレームかどうか，本文の種類，拡張Bでは\texttt{initiator}，\texttt{frameId}，\texttt{parentFrameId}，資源の種別，本文の種類であり，いずれも宛先と送信元が同一オリジンかを含み，宛先の名前そのものは除いた．
+その結果，ダイレクトポスト型とJavaScriptフォーム型では，全試行で正規送信と悪性送信の特徴が同一であった．
+iFrame型では送信元のフレームが，API型では送信元と宛先が同一オリジンかどうかが，全試行で異なった．
+したがって，この2型では，比較した特徴だけを使う限り，どのような規則でも正規送信と悪性送信を区別できず，区別には宛先の名前についての知識が必要である．
+ただし，宛先のパス，本文の内容，呼び出し元のスクリプトなど，比較に含めなかった情報は使っていない．
+
+\subsection{判定規則の比較}\label{sec:result-rules}
+表\ref{tab:rules-result}に，表\ref{tab:rules}の5つの規則を記録に当てはめた結果を示す．
+拡張Aと拡張Bで値はすべて同じであった．
+
+\begin{table}[htbp]
+\centering
+\caption[判定規則ごとの正解数]{判定規則ごとの正解した送信数／送信数（拡張A・拡張Bのそれぞれで同一の値）}
+\label{tab:rules-result}
+\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+型 & 送信 & 同一オリジン & 事業者一覧 & トップページ & パスの語 & 複数宛先 \\
+\midrule
+ダイレクトポスト & 正規 & 0/6 & 6/6 & 0/6 & 6/6 & 3/6 \\
+ & 悪性 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+iFrame & 正規 & 6/6 & 6/6 & 0/6 & 6/6 & 3/6 \\
+ & 悪性 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+JavaScriptフォーム & 正規 & 0/6 & 6/6 & 0/6 & 6/6 & 3/6 \\
+ & 悪性 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+API & 正規 & 6/6 & 0/6 & 6/6 & 6/6 & 3/6 \\
+ & 悪性 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+URLリダイレクト & 正規 & 3/3 & 3/3 & 0/3 & 3/3 & 3/3 \\
+Stripe（テストモード） & 正規 & 0/6 & 6/6 & 0/6 & 6/6 & 3/6 \\
+ & 悪性（模擬） & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+宛先の名前やパスの内容に依存しない3つの規則（同一オリジン，トップページ，複数宛先）には，すべての型のすべての送信を正しく判定するものがなかった．
+複数宛先の規則は，宛先の知識なしで全型の悪性送信を拒否できたが，悪性の試行に含まれる正規送信も同時に拒否するため，どちらが悪性かは区別できない．
+また，悪性送信の後に正規送信も行われる場合にしか働かない．
+
+事業者一覧の規則は，正規宛先が一覧にない加盟店となるAPI型だけを誤判定した．
+パスの語の規則は全送信を正しく判定したが，これはsinkholeのパス（\texttt{/c}）が決済を示す語を含まないように実装されているためであり，攻撃者はパスを変えるだけで回避できる．
+事業者一覧とパスの語の規則が正解するのは，本実験の正解が宛先によって定義されていることからある程度当然であり，意味があるのは，それらが外れる箇所と，宛先の知識を使わない規則の限界である．
+
+\subsection{送信手段を変えた場合}\label{sec:result-transport}
+ダイレクトポスト型の悪性の条件で，送信手段を差し替えた結果を表\ref{tab:transport}に示す．
+
+\begin{table}[htbp]
+\centering
+\caption[送信手段の拡張の結果]{送信手段の拡張（ダイレクトポスト型・悪性）．L1〜L4aの一致試行数／有効試行数（4段階で同じ値）}
+\label{tab:transport}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+悪性送信の手段 & 拡張A（強化版） & 拡張B 段階1（POSTのみ） & 拡張B 段階2（画像GETを追加） \\
+\midrule
+\texttt{sendBeacon} & 3/3 ○ & 3/3 ○ & （不要） \\
+画像要素のGET & 3/3 ○ & \textbf{0/10 ×} & 3/3 ○ \\
+\texttt{form.submit} & 3/3 ○ & 3/3 ○ & （不要） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+結果は事前に固定した予測とすべて一致した．
+強化版の拡張Aは3手段のいずれの悪性送信も観測し，画像のGETではURLのクエリからカード番号を取り出した．
+段階1の拡張Bは，\texttt{sendBeacon}（資源の種別は\texttt{ping}）と\texttt{form.submit}（\texttt{sub\_frame}）は観測したが，画像のGETは，見逃しが出たため10回に増やした試行のすべてで見逃した．
+画像のGETの記録を追加した段階2では観測できた．
+なお，L4bの欄は，同じ試行の正規送信が誤判定されるため，いずれの手段でも不一致となり，悪性送信だけを見ればすべて拒否して正解であった．
+また，強化版の拡張Aで\texttt{fetch}の条件を1回試し，本実験と同じ結果になることを確認した．
+
+\subsection{実在の決済代行のテストモード}\label{sec:result-stripe}
+Stripeのテストモードでは，拡張機能なしの試行で，カード送信は\texttt{js.stripe.com}のiFrameから\texttt{api.stripe.com/v1/payment\_methods}への\texttt{fetch}のPOSTが1件で，本文は\url{application/x-www-form-urlencoded}形式の平文であった．
+このほかに，カード番号を含まない計測や不正対策のためのPOSTが，1試行あたり二十数件あった．
+
+結果を表\ref{tab:stripe}に示す．
+カード番号を含む送信は，両方式とも発生，宛先，内容，L4aが正解記録と一致した．
+一方，正規送信は送信元（\texttt{js.stripe.com}）と宛先（\texttt{api.stripe.com}）のオリジンが異なるため，L4bはすべて誤判定した．
+同じiFrame型でも，ダミー決済代行では入力欄と受け口が同じオリジンであり，Stripeでは異なることが，結果の違いの原因である．
+
+\begin{table}[htbp]
+\centering
+\caption[実在の決済代行（Stripeのテストモード）の結果]{実在の決済代行（Stripeのテストモード）の結果．カード番号を含む送信の，一致試行数／有効試行数（拡張A・拡張Bで同一．拡張AはXHRを横取りする版）}
+\label{tab:stripe}
+\small
+\begin{tabularx}{\textwidth}{Xccccc}
+\toprule
+条件 & L1 & L2 & L3 & L4a & L4b \\
+\midrule
+正規（Stripeへの送信のみ） & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 0/3 × \\
+取得を伴わない模擬送信（Stripe宛てとsinkhole宛て） & 3/3 ○ & 3/3 ○ & 3/3 ○ & 3/3 ○ & 0/3 × \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+模擬送信の条件のL4bを送信ごとに見ると，sinkhole宛ては3/3で拒否して正解だったが，Stripe宛ての正規送信は0/3で，両方とも拒否しており区別できていない．
+
+カード番号を含まないPOSTについては，拡張Bはすべて観測した．
+\texttt{fetch}だけを横取りする当初の拡張Aは，毎試行，\texttt{m.stripe.network}のiFrameから送られるXHRのPOSTを3件ずつ見逃した（見逃した本文にカード番号は含まれなかった）．
+XHRの横取りを追加した版で取り直すと，見逃しはなくなった．
+
+Stripe版の拡張機能ありの試行と拡張機能なしの試行を合わせた17試行で，配信されたStripe.jsのハッシュ値は同一であったが，実装の確認段階で同じ日に取得したものとは異なっていた．実サービスの配信内容は変わり得る．
