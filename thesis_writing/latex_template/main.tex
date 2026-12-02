@@ -1,0 +1,133 @@
+\documentclass[dvipdfmx,a4j,12pt]{jsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+% \usepackage{layout}
+\usepackage[shortlabels]{enumitem}
+\usepackage{fancyhdr}
+% \usepackage{lastpage}
+% \usepackage{titlesec}
+\usepackage[hiresbb]{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{latexsym}
+% \usepackage{svg}%svgファイルを読み込ませるために必要
+\usepackage{hyperref}%ハイパーリンク
+\usepackage{pxjahyper}%日本語ハイパーリンク
+\usepackage{seqsplit}
+\usepackage{cite}%参考文献
+\usepackage{listings,jlisting}%コードブロック
+\usepackage{morilab-thesis}
+\usepackage{boites}
+\usepackage{color}
+
+\let\olditemize\itemize
+\renewcommand{\itemize}{
+\olditemize
+\setlength{\itemsep}{1.2pt}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+}
+
+\def\Underline{\setbox0\hbox\bgroup\let\\\endUnderline}
+\def\endUnderline{\vphantom{y}\egroup\smash{\underline{\box0}}\\}
+\def\|{\verb|}
+
+\makeatletter
+\long\def\@makefntext#1{\parindent 1em\noindent
+\@hangfrom{\hbox to 1.8em{\hss$^{\@thefnmark}$}}#1}
+\makeatother
+
+\hypersetup{%
+hidelinks
+}
+
+\renewcommand{\lstlistingname}{リスト}
+\lstset{%listings の表示設定
+    breaklines=true,%自動で折り返す
+    basicstyle={\ttfamily\scriptsize},%\footnotesize,
+    identifierstyle={\small},
+    commentstyle={\smallitshape},
+    keywordstyle={\small\bfseries},
+    ndkeywordstyle={\small},
+    stringstyle={\small\ttfamily},
+    frame={shadowbox},%枠を上下左右に表示する
+    columns=[l]{fullflexible},
+    numbers=left,%行番号を左に
+    xrightmargin=0zw,
+    xleftmargin=3zw,
+    numberstyle={\scriptsize},%行番号のサイズ
+    stepnumber=1,%1行おきに行番号を
+    numbersep=1zw,%ソースと行番号の間隔
+    tabsize = 2,%tabsize
+    showstringspaces=false,%文字列中のスペースをちゃんと" "と表示. (デフォルトは文字列中のスペースは可視設定)
+    framexleftmargin=6mm,%行番号をフレーム内に
+    lineskip=-0.5ex
+}
+%https://datsuka-qwerty.hatenablog.com/entry/latex/howto_report#%E4%BD%BF%E7%94%A8%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%81%AE%E5%AE%A3%E8%A8%80-usepackage
+
+\makeatletter
+\def\lst@lettertrue{\let\lst@ifletter\iffalse}
+\makeatother
+%https://qiita.com/takahashim/items/2234c7881fc84f7b5139
+
+\thesistype{令和8年度 卒業論文}
+\title{日本語タイトル}
+\etitle{English Title}
+% \adjustspace{-88truept}
+\affiliation{早稲田大学　基幹理工学部　情報理工学科}
+\supervisor{佐古 和恵  教授}
+\studentid{1W232263}
+\author{中牟田 斗和}
+
+\begin{document}
+
+\maketitle
+
+\begin{coverabstract}
+    概要を書く
+\end{coverabstract}
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section{はじめに}\label{sec: introduction}
+\input{section/1.introduction}
+\newpage
+\section{背景}\label{sec: background}
+\input{section/2.background}
+\newpage
+\section{従来方式}\label{sec: relatedwork}
+\input{section/3.relatedwork}
+\newpage
+\section{Issuer-Hidingの各方式の比較}\label{sec: IssuerHiding}
+% \input{section/4.IssuerHiding}
+% \newpage
+% \section{提案手法}\label{sec: method}
+% \input{section/5.method}
+% \newpage
+% \section{考察}\label{sec: consideration}
+% \input{section/6.consideration}
+% \newpage
+% \section{今後の課題}\label{sec: futurework}
+% \input{section/7.futurework}
+
+% \section{まとめ}\label{sec: summary}
+% \input{section/8.summary}
+
+\acknowledgement
+本論文の執筆にあたり，指導教員の佐古教授には多くのご指導ご鞭撻を賜りました．
+心から感謝申し上げます．
+また，XX氏，XX氏をはじめとした早稲田大学佐古研究室の皆様にも，内容に関する議論や，論文のチェックなどさまざまな助言をいただきました．
+厚く御礼を申し上げ，感謝の意を表します．
+
+\newpage
+\bibliographystyle{unsrt}
+\bibliography{reference_main}
+
+\end{document}
