@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>卒業論文（12/15版）修正案</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "IPAPGothic", "IPAGothic", sans-serif; font-size: 10pt; line-height: 1.65; color: #222; }
+h1 { font-size: 16pt; margin: 0 0 4px; }
+h2 { font-size: 12.5pt; border-bottom: 2px solid #444; padding-bottom: 2px; margin: 22px 0 8px; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 14px 0 4px; break-after: avoid; }
+.sub { color: #555; font-size: 9pt; }
+.item { border: 1px solid #ccc; border-radius: 4px; padding: 6px 10px 8px; margin: 10px 0; break-inside: avoid; }
+.item.red { border-left: 5px solid #c00; }
+.item.blue { border-left: 5px solid #0050c8; }
+.tag { display: inline-block; font-size: 8.5pt; font-weight: bold; color: #fff; padding: 0 6px; border-radius: 3px; margin-right: 6px; }
+.tag.red { background: #c00; } .tag.blue { background: #0050c8; } .tag.ask { background: #d97a00; }
+.loc { font-weight: bold; }
+.txt { background: #fafafa; border: 1px dashed #bbb; padding: 4px 8px; margin: 4px 0; }
+.lbl { font-size: 8.5pt; color: #666; }
+del.r { color: #c00; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+ins.r { color: #c00; text-decoration: underline; font-weight: bold; }
+del.b { color: #0050c8; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+ins.b { color: #0050c8; text-decoration: underline; font-weight: bold; }
+.note { background: #f1f1f1; padding: 4px 8px; margin-top: 4px; font-size: 9pt; }
+.note.blue { background: #eaf1fc; }
+.ask { background: #fff4e0; border: 1px solid #e0a040; padding: 4px 8px; margin-top: 4px; font-size: 9pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4px 0; }
+th, td { border: 1px solid #999; padding: 2px 5px; vertical-align: top; }
+th { background: #eee; }
+td.ctr { text-align: center; white-space: nowrap; }
+.legend td { font-size: 9.5pt; }
+code { font-family: monospace; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<h1>卒業論文（12/15版）修正案</h1>
+<div class="sub">対象: 261215_卒業論文_中牟田斗和.pdf ／ 作成: 2026-12-15 ／ ページ番号は本文の下に印刷された番号（概要・目次を除く）</div>
+
+<h2>凡例</h2>
+<table class="legend">
+<tr><td style="width:32%"><span class="tag red">論点①〜⑧</span> 赤</td><td>あなたが挙げた論点への修正。<del class="r">赤の取り消し線</del>＝削除、<ins class="r">赤の下線</ins>＝追加・書き換え</td></tr>
+<tr><td><span class="tag blue">提案 B1〜</span> 青</td><td>私（Claude）からの追加の提案。論点とは別のもの。<del class="b">青の取り消し線</del>＝削除、<ins class="b">青の下線</ins>＝追加・書き換え。採用するかはあなたが判断してください</td></tr>
+<tr><td><span class="tag ask">要確認</span> 橙の枠</td><td>私が資料から判断できず、あなたの確認が必要な点</td></tr>
+<tr><td>灰色の枠</td><td>修正の理由や補足のコメント</td></tr>
+</table>
+<p class="sub">元の文はPDFから抜き出した文字列です。LaTeXのソースでは <code>\texttt{}</code> などが挟まっていることがあるので、Overleafで検索するときは短い断片（10文字程度）で検索してください。改行の位置は元の文と一致しません。</p>
+
+<h2>修正の一覧</h2>
+<table>
+<tr><th>ID</th><th>場所</th><th>内容</th></tr>
+<tr><td class="ctr">B1–B3</td><td>1.1</td><td>意味の通らない文の修正、出典の確認</td></tr>
+<tr><td class="ctr">B4, ⑧a</td><td>1.2</td><td>貢献2の文の修正／貢献3から判定規則の比較を削除</td></tr>
+<tr><td class="ctr">B5</td><td>1.3</td><td>第5章の説明を追加</td></tr>
+<tr><td class="ctr">B6, ③a</td><td>2.1 表1</td><td>オリジンの定義の修正／「正規の条件・悪性の条件」を追加</td></tr>
+<tr><td class="ctr">B7, B8</td><td>2.2, 2.3.1</td><td>グループ数の説明の修正、ガイドライン名の統一</td></tr>
+<tr><td class="ctr">B9</td><td>2.5.2</td><td>Content Scriptの重複説明を削減</td></tr>
+<tr><td class="ctr">B10</td><td>3.1</td><td>適合率・偽陽性率の文の修正</td></tr>
+<tr><td class="ctr">B11</td><td>4.3 表4</td><td>L1の基準の文の修正</td></tr>
+<tr><td class="ctr">①, B12</td><td>4.4</td><td>「一次は結果は」の修正と「有効な試行」の定義</td></tr>
+<tr><td class="ctr">②</td><td>4.5</td><td>「設計上測定が難しい」を基準の明示に置き換え</td></tr>
+<tr><td class="ctr">③b, ④a, B13</td><td>4.6</td><td>RQ1の「送信の種類」→「条件」／参照の整理</td></tr>
+<tr><td class="ctr">B14</td><td>5.1</td><td>表5と重複する説明を削減</td></tr>
+<tr><td class="ctr">⑤, B15, ⑥, B16</td><td>5.3, 表6</td><td>TLSを再現しない理由／preflightの理由／Shadow DOMの理由</td></tr>
+<tr><td class="ctr">④b, B17</td><td>5.4.1</td><td>測定対象外の説明を表へ移動</td></tr>
+<tr><td class="ctr">⑦</td><td>5.4.2</td><td>表7を削除して文章に</td></tr>
+<tr><td class="ctr">B18</td><td>5.6</td><td>手順6の重複文の修正、ファイル名の削減</td></tr>
+<tr><td class="ctr">④c</td><td>5.7</td><td>測定対象外の条件の表を新設</td></tr>
+<tr><td class="ctr">⑧b, ④d, B19</td><td>5.8–5.9</td><td>章立ての修正、判定規則の比較（5.9.1・表9）の削除</td></tr>
+<tr><td class="ctr">B20, B21</td><td>6.1, 6.4</td><td>用語・誤字の修正、結論の範囲の明確化</td></tr>
+<tr><td class="ctr">⑧c</td><td>6.5</td><td>節ごと削除（表13を含む）</td></tr>
+<tr><td class="ctr">B22, B23</td><td>6.6</td><td>文の修正、Stripe.jsのハッシュ値の文の移動</td></tr>
+<tr><td class="ctr">⑧d, B24</td><td>7.4 表16</td><td>判定規則の比較への参照を削除／削除済みの実験への参照を削除</td></tr>
+<tr><td class="ctr">⑥b, ⑦b, ⑧e</td><td>7.5</td><td>限界の記述を本文の修正に合わせる</td></tr>
+<tr><td class="ctr">B25, B26</td><td>参考文献、全体</td><td>閲覧日の追加、表記の一括修正</td></tr>
+</table>
+
+<!-- ================= 第1章 ================= -->
+<h2>第1章 はじめに</h2>
+
+<div class="item blue"><span class="tag blue">B1</span><span class="loc">1.1 研究背景（p.1、下から2段落目）</span>
+<div class="txt">…クレジットカード情報を入力した瞬間に外部のサーバへ送信して窃取する… 現在，<del class="b">Webスキミングの攻撃者による侵入の余地を限定するためになお，</del><ins class="b">攻撃者による侵入の余地を減らすため，</ins>クレジットカード・セキュリティガイドライン【6.1版】はEC加盟店に脆弱性対策を求めており，…</div>
+<div class="note blue">「限定するためになお，」で文が切れていて意味が通りません。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B2</span><span class="loc">1.1（p.1、同じ段落の末尾）</span> <span class="tag ask">要確認</span>
+<div class="txt">しかし，これらはECサイトの事業者側の対策が主であり，消費者側としてできることは手薄な現状がある．<del class="b">文献でも，スキマーが注入されている可能性のあるECサイトを避けるという対策が主である．</del></div>
+<div class="note blue">「文献でも」とありますが、出典の番号がありません。2.5節にも同じ内容（「ブラウザを常に最新に保つこと」「リスクのあるECサイトでの購入を避けること」）がありますが、こちらも出典がありません。重複しているので1.1からは削除し、出典は2.5に付ける案です。</div>
+<div class="ask">この消費者向けの対策を述べた文献はどれですか？ [3][4]（SOMPO、IDのコラム）がそう書いているなら、2.5のその文の末尾に [3, 4] を付けてください。該当する文献がなければ、2.5の文も「一般に〜が挙げられる」とするか、出典を探す必要があります。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B3</span><span class="loc">1.1（p.1、最後の段落）</span>
+<div class="txt"><del class="b">消費者の立場で干渉できる手段の一つとしてブラウザ拡張機能である．</del><ins class="b">消費者の立場でとれる手段の一つに，ブラウザ拡張機能がある．</ins>Bowerは，… どの形態で，拡張機能がカード情報の送信の何が<del class="b">わかり, </del><ins class="b">分かり，</ins>どこで分からなくなるのかが整理されていなければ，…</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B4</span><span class="loc">1.2 貢献 2.（p.2）</span>
+<div class="txt"><del class="b">平文・fetch送信の最低の条件では，MV3の2つの観測方式が，5つの形態のブラウザを通るカード送信を発生・宛先・内容まで正解記録と一致して観測されることを示した．</del><br>
+<ins class="b">平文かつfetchによる送信という最も基本的な条件では，MV3の2つの観測方式がいずれも，5つの形態でブラウザを通るカード送信を，発生・宛先・内容まで正解記録と一致して観測できることを示した．</ins></div>
+<div class="note blue">「最低の条件」は「最も悪い条件」とも読めます。また「方式が〜観測されることを示した」は、主語と述語がかみ合っていません。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑧a</span><span class="loc">1.2 貢献 3.（p.2）</span>
+<div class="txt">…その原因は比較した特徴が宛先の名前を除いて同一であることにあると示した．<del class="r">宛先の名前やパスの内容に依存しない3つの判定規則には，すべての形態の送信を正しく判定するものがなかった．</del>同様の誤判定は実在の決済代行のテスト環境でも生じた．</div>
+<div class="note">判定規則の比較（6.5）を削除するのに合わせた修正です。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B5</span><span class="loc">1.3 論文構成（p.3）</span>
+<div class="txt">第4章では，想定する脅威，観測点，観測の到達度，評価の方法を定義し，研究課題を示す．<br><ins class="b">第5章では，実験環境，実験用スキマー，拡張機能の実装，試行の手順を述べる．</ins><br>第6章では，実験結果を示す．</div>
+<div class="note blue">第5章の説明が抜けています。</div>
+</div>
+
+<!-- ================= 第2章 ================= -->
+<h2>第2章 背景</h2>
+
+<div class="item blue"><span class="tag blue">B6</span><span class="loc">2.1 表1 オリジンの行（p.4）</span>
+<div class="txt">URLのスキーム，ホスト<ins class="b">，</ins>ポート番号の組 [13]</div>
+</div>
+
+<div class="item red"><span class="tag red">論点③a</span><span class="loc">2.1 表1（p.4）：行を追加</span>
+<div class="txt">表1の「悪性送信」の行の下に追加：<br>
+<ins class="r">正規の条件，悪性の条件 ｜ スキマーを埋め込まない試行の条件と，埋め込む試行の条件．悪性の条件の試行にも正規送信は含まれる</ins></div>
+<div class="note">RQ1の「送信の種類」を「条件」に変えるので（論点③b）、ここで定義しておきます。「正規送信／悪性送信」は個々の通信を、「正規の条件／悪性の条件」は試行の設定を指す、という使い分けです。6章の「悪性の条件の欄が0/3となったのは…」などの記述は、すでにこの使い分けになっています。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B7</span><span class="loc">2.2 Webスキミング（p.4）</span>
+<div class="txt"><del class="b">RiskIQとFlashpointが公開しているレポートには，Webスキミングの手口として用いられるスキマーの挙動が詳しく記述されており，スキマーは7つのグループに分類されている. 本文では6グループに分類されておろ, グループ1と2は同一グループとして統合されている [1]．</del><br>
+<ins class="b">RiskIQとFlashpointが公開した報告書[1]は，Webスキミングに用いられるスキマーの挙動を，攻撃者のグループ1〜7ごとに詳しく記述している．ただし，グループ1と2は同一のグループとして扱われているため，記述は6つのグループに分かれる．</ins></div>
+<div class="note blue">「7つに分類」と「本文では6グループ」が並んでいて、どちらが正しいのか分かりにくい書き方です。誤字（おろ）もあります。「レポート」は表2の表記に合わせて「報告書」に統一しました。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B8</span><span class="loc">2.3.1（p.4–5）</span>
+<div class="txt"><del class="b">クレジットカードセキュリティ・ガイドライン</del><ins class="b">クレジットカード・セキュリティガイドライン</ins>は，… EC加盟店の<del class="b">指針対策</del><ins class="b">対策</ins>のうち… 行わないことを<del class="b">指し r ている</del><ins class="b">指している</ins>．</div>
+<div class="note blue">文書名は、参考文献[5]と1.1の表記（クレジットカード・セキュリティガイドライン）に合わせました。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B9</span><span class="loc">2.5.2 Manifest V3の拡張機能（p.7）：文章量の削減</span>
+<div class="txt">• Content Script：ブラウザで開いたページの中で動く．<del class="b">実行環境にMAIN worldとISOLATED worldがある．</del><br>…<br>
+<del class="b">また, 拡張機能によってWebページに挿入され, 実行されるスクリプトをContent Scriptという．</del>Content Scriptは既定ではページのJavaScriptから隔離された実行環境（ISOLATED world）で動くが，…</div>
+<div class="note blue">Content Scriptの定義と2つのworldの説明が、箇条書きと次の段落で2回出てきます。詳しい段落のほうを残します。あわせて「仕様規格」→「仕様」も提案します。</div>
+</div>
+
+<!-- ================= 第3章 ================= -->
+<h2>第3章 先行研究と本研究の位置づけ</h2>
+
+<div class="item blue"><span class="tag blue">B10</span><span class="loc">3.1（p.8、第2段落の後半）</span>
+<div class="txt">…感染サイトを漏れなく検知できた割合（再現率）が約98.3%（238/242）<del class="b">となる偽陽性率は1.4%をわずかに下回り，原因として</del><ins class="b">となる．非感染サイトを誤って遮断した割合（偽陽性率）は約1.4%（6/439）であり，その原因として</ins>住所の自動補完のために…</div>
+<div class="note blue">句点が抜けて2つの文がつながっています。6/439 = 1.37% なので、「約1.4%」で元の記述と矛盾しません。</div>
+</div>
+
+<!-- ================= 第4章 ================= -->
+<h2>第4章 観測モデルと研究課題</h2>
+
+<div class="item blue"><span class="tag blue">B11</span><span class="loc">4.3 表4 L1の行（p.10）</span>
+<div class="txt">正解記録にある送信<del class="b">が，拡張機能が1件以上の送信（POST）として記録された</del><ins class="b">を，拡張機能が送信（POST）として1件以上記録した</ins>．本文は条件にしない</div>
+</div>
+
+<div class="item red"><span class="tag red">論点①</span><span class="tag blue">B12</span><span class="loc">4.4 正解記録と結果の表し方（p.10、最後の段落）</span>
+<div class="txt"><del class="b">基本, 各条件は試行回数を3回二設定する. 試行の間で</del><ins class="b">各条件の試行回数は3回とし，試行の間で</ins>結果が揃わない場合や<ins class="b">，</ins>拡張機能の記録と正解記録に食い違いがある場合は<ins class="b">，</ins>その条件の試行を10回に増やす．<del class="b">毎試行同じ手順で動くため、物理実験のように試行のたびに結果が異なることは想定せず, 繰り返す目的はスクリプトの注入のタイミングなど稀に起きる不安定さを見つける目的である.</del><ins class="b">試行は毎回同じ手順で自動的に実行されるため，試行ごとに結果がばらつくことは想定していない．繰り返す目的は，スクリプトの注入のタイミングなどで稀に起きる不安定さを見つけることである．</ins><del class="r">一次は結果は「正解記録と一致した試行数／有効な試行数」とする．</del><ins class="r">結果は条件ごとに「正解記録と一致した試行数／有効な試行数」で表す．有効な試行とは，正規送信と，悪性の条件では悪性送信も想定どおり成立したことを，自動の確認（第5.6節の表8）で確かめた試行である．</ins></div>
+<div class="note">【論点①】「一次は」は「各条件の」の誤字と思われます。また「有効な試行」は5.6節まで定義されていないので、ここで一言定義し、詳細は表8を参照する形にしました。【B12】前半は誤字（3回二）、文末の重複（「目的は〜目的である」）、読点「、」の修正です。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点②</span><span class="loc">4.5 観測できなかった場合の分類（p.11）</span>
+<div class="txt">(1)と(2)は，観測できなかったという事実だけでは区別できないため，実装を直して再試行する手順で分ける．再試行するまでは分類を保留する．<del class="r">これとは別に，設計上測定が難しいと判断できる条件は「測定対象外」と書き，観測できなかったことと区別する．</del><br>
+<ins class="r">これとは別に，次のいずれかに当たる攻撃の条件は，測定の前に「測定対象外」と定め，観測できなかったこととは区別する．(a) 本研究のスキマー（表1）の挙動が当てはまらない攻撃，(b) ブラウザの外で完結し，拡張機能の評価にならない攻撃，(c) 倫理上の理由で実施しない攻撃．該当する条件と理由は第5.7節の表にまとめる．</ins></div>
+<div class="note">「難しい」という主観的な理由ではなく、外す基準を先に3つ示す形です。個々の条件は5.7節の新しい表（論点④c）に1か所でまとめます。<br>
+<b>前回の説明の訂正:</b> 前回、URLリダイレクト型の悪性を「脅威モデル（4.1）の外」と説明しましたが、正確ではありませんでした。4.1では攻撃者は加盟店サーバに侵入できるので、リダイレクト先を偽の決済ページに変える攻撃は脅威モデルの中で起こり得ます（PCI補足文書 p.10もこの危険を挙げています）。外す理由は、「ページ上の入力値を取得して送る」という本研究のスキマーの挙動が当てはまらないこと、つまり(a)です。<br>
+<b>(b)と「(3) ブラウザを通らない外縁」の違い:</b> (3)は、測定した試行の中で実際に起きた送信が観測できなかった場合の分類です（例: API型の加盟店サーバからPSPへの送信）。(b)は、攻撃そのものを作らなかった場合です（例: API型の加盟店サーバ側のスキミング）。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点③b・④a</span><span class="tag blue">B13</span><span class="loc">4.6 研究課題（p.11）</span>
+<div class="txt">MV3の消費者側ブラウザ拡張機能は，5型の<del class="b">決済実装方式</del><ins class="b">実装形態</ins>で，カード情報の送信を発生（L1）から正規／悪性の判定（L4）のどこまで観測できるのか．<br>…<br>
+RQ1 実装形態，<del class="r">送信の種類（正規・悪性）</del><ins class="r">条件（正規の条件・悪性の条件）</ins>，観測点（拡張A・拡張B）ごとに，L1〜L4の結果はどうなるか．<br>…<br>
+RQ1は第3.2節の課題1〜3に対応し，RQ2は課題1に対応する．<del class="r">URLリダイレクト型の悪性送信は測定対象外とする（理由は第5.4節で述べる）．</del><ins class="r">ただし，測定対象外とした条件（第5.7節）は除く．</ins></div>
+<div class="note">【③b】「送信の種類」は送信手段（fetch・XHRなど）とも読めるうえ、RQ1で分けているのは送信ではなく試行の条件です。【④a】測定対象外の理由は5.7節の表で1回だけ述べ、ほかの場所では参照するだけにします。【B13】用語を「実装形態」に統一しました。</div>
+</div>
+
+<!-- ================= 第5章 ================= -->
+<h2>第5章 実験の設計と実装</h2>
+
+<div class="item blue"><span class="tag blue">B14</span><span class="loc">5.1 全体構成（p.12）：文章量の削減</span>
+<div class="txt"><del class="b">実験環境を図3に示す．</del><ins class="b">実験環境を図3と表5に示す．</ins>実験は，Windows上のWSL2（Ubuntu）で，Playwright 1.65.0に同梱のChromium（158.0.8127.18）を用いて行った．<del class="b">Playwrightはブラウザを自動操作できるフレームワークであり顧客役としてブラウザを操作する. ChromiumはGoogle Chromeの元となったブラウザで，Playwrightを用いた自動ブラウザテストに対応している. また, 各種サーバと測定のプログラムは，Node.jsとJavaScriptで実装した．WSL上に各種サーバ，Chromium上に実験対象の拡張機能をそれぞれ立ち上げる．実験に必要な加盟店，決済代行，攻撃者のサーバはすべて自作し，WSLの上で動かした（表5）．</del><ins class="b">顧客役のブラウザ操作はPlaywrightで自動化した．加盟店，決済代行，攻撃者のサーバと測定のプログラムは，すべてNode.jsで自作し，WSL上で動かした．</ins>以下では，実験装置としての加盟店を自作EC，…</div>
+<div class="note blue">PlaywrightとChromiumの説明が、本文と表5で重複しています。サーバの説明も本文中で2回出てきます。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑤</span><span class="loc">5.3 自作EC（p.13）</span>
+<div class="txt"><del class="r">TLS，カード情報の保存禁止，アクセス制御などは再現していないため，自作ECはPCI DSSに準拠したEC」ではない．</del><br>
+<ins class="r">TLS，カード情報の保存禁止，アクセス制御などは再現していないため，自作ECはPCI DSSに準拠したECではない．このうち保存禁止とアクセス制御は，加盟店のシステム内部の管理であり，ブラウザからの送信経路には関わらない．TLSによる通信の暗号化は，拡張機能の観測には影響しないと考えられる．拡張Aはページ内の送信命令が呼ばれた時点で，拡張Bはブラウザが送信する前の時点で送信を観測するため，いずれも暗号化される前の内容を取得するからである．実際に，TLSを通した送信となる実在の決済代行（Stripe）の条件でも，カード番号を含む送信を内容まで観測できた（第6.6節）．</ins>表6に，各実装形態の要件と正規宛先を示す．</div>
+<div class="note">あなたの文案をもとに、保存禁止とアクセス制御の理由も一文で添えました。<br>
+<b>確認したこと:</b> Stripeの試行のCDP記録（<code>expt_log/S-N-OB/S-N-OB-001/cdp.jsonl</code>）で、カード送信の宛先が <code>https://api.stripe.com/v1/payment_methods</code>（TLSを通る送信）であることを確かめました。Stripeの条件でL3が3/3一致したことは、論文の表14の結果です。<br>
+<b>書き方の注意:</b> 「影響しない」はStripeの1例で裏付けられた解釈です。そのため「考えられる」という表現を残しました。元の文にあった閉じ括弧（」）の不足も直しています。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B15</span><span class="loc">5.3 共通事項の3つ目（p.13）</span>
+<div class="txt">…いずれの送信もCORSのpreflightによるリクエスト前の事前確認が起きない形式とする<ins class="b">．事前確認の通信（OPTIONS）が送信として記録され，正解記録との対応付けやL1の集計が乱れることを防ぐためである</ins>．</div>
+<div class="note blue">この条件の理由が書かれていません。表8の「事前確認の不在」の確認と対になる条件なので、理由を一言添える案です。理由は研究資料の決定D54（研究者が選択、2026-11-12）の説明「preflightを設計で排除すれば、宛先は1つだけ（毎試行の確認）とL1が乱れない」によります。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑥</span><span class="loc">5.3（p.14、表6の後の段落）</span>
+<div class="txt"><del class="r">JavaScriptフォーム型のスクリプトは自作し，Shadow DOMやiFrameを使わず，通常のDOM要素でフォームを作る．</del><br>
+<ins class="r">JavaScriptフォーム型のスクリプトは自作した．PCI補足文書は，この型をPSPのスクリプトが加盟店ページ内にフォームを作る形態として説明しており，Shadow DOMやiFrameの使用には触れていない[2]．そこで，作り方による偏りを避けるため，Shadow DOMやiFrameを使わず，通常のDOM要素でフォームを作った．</ins></div>
+<div class="note">この記述は、スキマー（モデルX）が入力欄を読めるかどうかに直結する条件なので、残すべきです。ただし理由がないと恣意的に見えます。理由は研究資料の決定D31（研究者が承認、2026-11-02）の説明「PCIはJSがページ内にフォームを作ると書き、Shadow DOMやiFrameとは書いていない（PCI p.15–16）」によります。7.5節にも限界として一文足します（論点⑥b）。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B16</span><span class="loc">5.3 表6 JavaScriptフォーム型の行（p.14）</span>
+<div class="txt"><del class="b">加盟店ページがPSPからJavaScriptが読み込まれ，そのスクリプトによって</del><ins class="b">加盟店ページがPSPのJavaScriptを読み込み，そのスクリプトが</ins>加盟店ページ内にフォーム<del class="b">が作られる</del><ins class="b">を作る</ins>（元のHTMLに入力欄はない）．…</div>
+</div>
+
+<div class="item red"><span class="tag red">論点④b</span><span class="tag blue">B17</span><span class="loc">5.4.1 取得部の型への当てはめ（p.15）</span>
+<div class="txt">…これにより，通常の決済時と攻撃発生時の通信の差分を悪性サーバへの送信のみに限定でき，検知手法の正確な比較評価<ins class="b">が</ins>できる．<br>…<br>
+iFrame型は，…モデルYを用いた．ダイレクトポスト型，JavaScriptフォーム型，API型は，入力欄が加盟店ページ内の文書にあるため，モデルXを用いた．<del class="r">URLリダイレクト型の悪性の条件，すなわち遷移先を偽のページにすり替える攻撃は，他の型のスキマーとは挙動が大きく異なり，前提条件であるスキマーを注入できるという挙動と乖離するため測定対象外とした．これはURLリダイレクト型がスキミングのリスクを孕まないことやスキマー注入が成立しないことを意味しない．また，API型では加盟店サーバ側を侵害するスキミングもあり得るが，ブラウザからは観測できない外縁にあたるため測定対象外とした．</del><ins class="r">URLリダイレクト型の悪性の条件と，API型の加盟店サーバ側のスキミングは測定対象外とした（理由は第5.7節の表）．</ins></div>
+<div class="note">理由は5.7節の表に移します。「リスクを孕まないことを意味しない」という大事な断り書きも、表に移して残します。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑦</span><span class="loc">5.4.2 送信部（p.16）：表7を削除して文章に</span>
+<div class="txt"><del class="r">送信部は，fetch（mode:'no-cors'）のPOSTで，sinkhole.localhostへ，符号化せずにCVCを含む入力欄の全項目を送る．表7に，報告書の挙動項目と実験用スキマーの対応を示す．</del><br>
+<del class="r">［表7 RiskIQ報告書[1]の挙動項目と実験用スキマーの対応（表ごと削除）］</del><br>
+<del class="r">以上の通り実験用スキマーは実在のスキマーそのものではなく，取得, 送信の主要挙動を抽象化して再現したものである．したがって，本評価の適用範囲はこれらの基本的な情報窃取・外部送信パターンを対象とした場合の有効性に限定される．</del><br>
+<ins class="r">送信部は，fetch（mode:'no-cors'）のPOSTで，CVCを含む入力欄の全項目を，符号化せずにsinkhole.localhostへ送る．これは表2の挙動のうち，POSTによる攻撃者のサーバへの送信に当たる．符号化をしないのは，まず最も基本的な条件で測定し，L3の正解の判定を単純に保つためである．このほか，XMLHttpRequestや画像要素のGETによる送信，被害サイトに似せた宛先，難読化や解析の妨害，条件付きの配信，決済ページの判定，タイマーによる実行，送信後の後始末は再現していない．したがって，実験用スキマーは実在のスキマーそのものではなく，取得と送信の基本的な挙動を抽象化したものであり，本研究の評価はこの範囲に限られる．</ins></div>
+<div class="note">表7の「再現しない」項目は7.5節とも重複していたので、ここでは文章で一度だけ列挙し、7.5節からはここを参照する形にします（論点⑦b）。<br>
+符号化しない理由は、研究資料の決定D30（研究者が選択、2026-11-02）の説明「最少で、L3の正解判定が単純」によります。決済ページの判定・タイマー・後始末を再現しない理由について、資料には「観測結果に影響する理由が今のところ見当たらない」（D33、提案時の説明で【仮説】扱い）としか書かれていません。そのため本文には理由を書いていません。<br>
+表7を消すと、以降の表番号が1つずつずれます。<code>\ref</code> を使っていれば自動で直ります。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B18</span><span class="loc">5.6 試行の流れ（p.18）：手順6と表8の前の文</span>
+<div class="txt">6. <del class="b">次の記録を集める．拡張機能の記録（extension.json），および正解記録である各サーバの受信ログ（receive_psp.jsonl，receive_sinkhole.jsonl，receive_merchant.jsonl）とCDPで取得したブラウザの通信記録（cdp.jsonl）である．これらはrun_trial.jsによって同じ識別子の記録としてまとめて読み込まれる．その試行が有効かはchecks.jsによって，サーバの受信内容と入力との一致や受信ログとCDPの記録の一致などの点でその試行が有効かを確かめられる．</del><ins class="b">拡張機能の記録と，正解記録である各サーバの受信ログおよびCDPで取得したブラウザの通信記録を，同じ識別子の記録としてまとめる．試行が有効かは，表8の項目で自動的に確かめる．</ins><br>
+…<br>
+実験装置の不具合による誤った結論を避けるため，すべての試行で表8の項目を自動で確認<del class="b">され</del><ins class="b">し</ins>，不合格の試行は無効として理由<del class="b">が記録された上で</del><ins class="b">を記録した上で</ins>やり直すことにした．</div>
+<div class="note blue">「その試行が有効か」が1文に2回出てきます。ファイル名やスクリプト名は、論文の主張に関わらないので削りました。ファイル名を残す場合は、拡張機能の記録は実際には <code>extension.jsonl</code> です（<code>expt_log</code> で確認。本文は <code>extension.json</code> になっています）。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点④c</span><span class="loc">5.7 実行環境と手順（p.19）：見出しの変更と表の新設</span>
+<div class="txt">見出し: 5.7 <del class="r">実行環境と手順</del><ins class="r">実験条件と手順</ins><br>
+…各条件3試行の54試行に加え，拡張機能なしの基準試行を9条件で各1回実施した．条件の一覧は付録Aに示す．<ins class="r">第4.5節の基準により測定対象外とした条件と，その理由を表Xに示す．</ins><br><br>
+<ins class="r">表X 測定対象外とした条件</ins>
+<table>
+<tr><th style="width:24%">条件</th><th style="width:7%">基準</th><th>理由</th></tr>
+<tr><td><ins class="r">URLリダイレクト型の悪性の条件</ins></td><td class="ctr"><ins class="r">(a)</ins></td><td><ins class="r">カード情報の入力欄が決済代行のページにだけあり，加盟店ページに注入したスキマーが取得する対象がない．加盟店が侵害された場合に考えられる攻撃は，遷移先を偽の決済ページにすり替えるものであり[2]，入力値を取得して送る本研究のスキマーとは挙動が異なる．これは，URLリダイレクト型にスキミングの危険がないことを意味しない．</ins></td></tr>
+<tr><td><ins class="r">API型の加盟店サーバ側のスキミング</ins></td><td class="ctr"><ins class="r">(b)</ins></td><td><ins class="r">カード情報が加盟店サーバの中で窃取され，ブラウザを通る悪性送信が生じない．</ins></td></tr>
+<tr><td><ins class="r">Stripeの条件での，取得を伴う悪性送信</ins></td><td class="ctr"><ins class="r">(c)</ins></td><td><ins class="r">入力欄が別オリジンのiFrame内にあり，ECサイト側から読めないことを確認したため，モデルXは使えない．モデルYは実在のサービスの入力欄を模倣することになるため，実施しない．代わりに，取得を伴わない模擬送信を測定した（第5.8節）．</ins></td></tr>
+</table></div>
+<div class="note">測定対象外の条件と理由は、この表1か所にまとめます。4.5・4.6・5.4.1・Stripeの節からはここを参照します（論点④の「1つの事柄は1か所で説明する」の適用です）。<br>
+<b>根拠:</b> URLリダイレクト型の [2] は、PCI補足文書 §2.1.3（p.10）の「加盟店のWebサーバが侵害されると、リダイレクト先が偽の決済サイトに変えられ得る」という記述です（研究資料の決定D16に記録があります）。ページ番号は、念のため原文で確認してください。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑧b</span><span class="tag red">論点④d</span><span class="tag blue">B19</span><span class="loc">5.8・5.9（p.19–20）：章立ての修正と判定規則の比較の削除</span>
+<div class="txt"><del class="r">5.8 追加の実験と分析の設計</del>（本文のない見出しを削除）<br>
+5.<del class="r">9</del><ins class="r">8</ins> <ins class="r">追加実験：</ins>実在の決済代行（Stripe）のテストモード<br>
+…自作ECのページがStripe.jsを<del class="b">読み込みまれ，カード情報が入力する部品（Card Element）が置かれる. 支払いボタンを押すとcreatePaymentMethodを呼ばれる．</del><ins class="b">読み込み，カード情報を入力する部品（Card Element）を置く．支払いボタンを押すとcreatePaymentMethodを呼ぶ．</ins>このときStripeが提供するテストモードを使うため，…<br><br>
+<del class="r">悪性の条件では，Stripeの入力部品は別オリジンのiFrameであるため，同一オリジンポリシーによりECサイト側からStripeの内部を読めないことを確認した．そのため，入力欄を読む取得部（モデルX）は使えない．また，偽のフォームへの置き換え（モデルY）は，実在のサービスの入力欄を模倣して攻撃することになるため，倫理的な観点を尊重して今回は行わなかった．そこで取得を伴う悪性送信は測定対象外とし，代わりに，</del><ins class="r">悪性の条件のうち，取得を伴う悪性送信は測定対象外とした（理由は第5.7節の表）．代わりに，</ins>支払いボタンを押したときに固定の公開テスト番号と識別子を共通の送信部でsinkholeへ送る「取得を伴わない模擬送信」を別に測定した．…<br><br>
+<del class="r">5.9.1 判定規則の比較 ／ L4bの結果が規則の選び方に依存することを調べるため，…（段落ごと削除）</del><br>
+<del class="r">［表9 比較した判定規則（表ごと削除）］</del></div>
+<div class="note">【⑧b】判定規則の比較は、6.4節の「特徴の比較」と結論が同じで、考察に新しい知見を足していません。そのため節ごと削除します。理由は前回の説明のとおりです。結論は「比べた特徴が宛先の名前以外は同じなので、それらの特徴だけを使う規則では区別できない」で、6.4だけで支えられます。追加実験がStripeだけになるので、空の5.8見出しと5.9を1つの節にまとめました。<br>【B19】誤字と、受け身のねじれの修正です。</div>
+</div>
+
+<!-- ================= 第6章 ================= -->
+<h2>第6章 実験結果</h2>
+
+<div class="item blue"><span class="tag blue">B20</span><span class="loc">6.1 実験装置の確認（p.21）</span>
+<div class="txt">拡張機能を用いた54試行はすべて有効で，無効となった試行はなかった．<del class="b">一致テストの確認</del><ins class="b">表8の確認</ins>はすべて合格し<ins class="b">，</ins>CDPは全POSTの本文を取得できた．</div>
+<div class="note blue">「一致テスト」は、本文のどこにも定義がありません。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B21</span><span class="loc">6.4 誤判定の原因（p.22–23）</span>
+<div class="txt">L4bはダイレクトポスト型とJavaScriptフォーム型で正規送信まで拒否した<ins class="b">．</ins>この原因として<del class="b">つぎ</del><ins class="b">次</ins>の2つが考えられる<ins class="b">．</ins>…<br>
+…送信元と宛先が同一オリジンかどうか<del class="b">でである</del><ins class="b">である</ins>．その結果，ダイレクトポスト型とJavaScriptフォーム型では全試行で両者の特徴が完全に一致した．<del class="b">特徴が同じ通信はどのような規則を用いても同じ判定になるので</del><ins class="b">比べた特徴だけを用いる規則であれば，特徴が同じ通信はどの規則でも同じ判定になる．したがって，</ins>この2型の誤判定の原因は<del class="b">先程述べた後者</del><ins class="b">2つ目</ins>（そもそも正規送信と悪性送信を見分ける手がかりがない）であることがわかる．</div>
+<div class="note blue">6.5（判定規則の比較）を消すと、この節が判定の結論を支える唯一の根拠になります。比べていない特徴（宛先のパス、呼び出し元のスクリプトなど）を使えば区別できる可能性は残ります（7.5節にも記載あり）。そのため「どのような規則を用いても」は「比べた特徴だけを用いる規則であれば」に絞るほうが、反論に強くなります。概要の「比較した特徴の範囲で」とも表現がそろいます。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑧c</span><span class="loc">6.5 判定規則の比較（p.23–24）：節ごと削除</span>
+<div class="txt"><del class="r">6.5 判定規則の比較 ／ 表13に，表9の5つの規則を記録に当てはめた結果を示す．…［表13（表ごと削除）］… 意味があるのは，それらが外れる箇所と，宛先の知識を使わない規則の限界である．</del></div>
+<div class="note">「事業者一覧の規則はAPI型だけを誤判定した」という点は、実験がなくても表6（API型の正規宛先は加盟店）から言えます。そのため7.4節の考察で一文だけ残します（論点⑧d）。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B22</span><span class="loc">6.6 実在の決済代行のテストモード（p.24）</span>
+<div class="txt">…毎試行，m.stripe.networkのiFrameから送られるXHRのPOSTが3件ずつ見逃された．<del class="b">XHRの通信に対応をさせると通信の見逃しはなくなった.</del><ins class="b">XHRの横取りを追加すると，見逃しはなくなった．</ins></div>
+</div>
+
+<div class="item blue"><span class="tag blue">B23</span><span class="loc">6.6 最後の文（p.24）：移動の提案（任意）</span>
+<div class="txt"><del class="b">Stripe版の拡張機能ありの試行と拡張機能なしの試行を合わせた17試行で，配信されたStripe.jsのハッシュ値は同一であったが，実装の確認段階で同じ日に取得したものとは異なっていた．</del></div>
+<div class="note blue">結果の節の最後にあると、何を言いたい文なのかが伝わりにくいです。「実在サービスのスクリプトは時期によって変わるので、結果が再現しない可能性がある」という限界の話なので、7.5の「Stripeの1社・…」の箇条に「測定に用いたStripe.jsは測定日に配信されたものであり，配信されるスクリプトは日によって異なり得る（ハッシュ値の比較で確認）」の形で移す案です。残す場合は、ここで何を示すための文かを一言足してください。</div>
+</div>
+
+<!-- ================= 第7章 ================= -->
+<h2>第7章 考察</h2>
+
+<div class="item red"><span class="tag red">論点⑧d</span><span class="tag blue">B24</span><span class="loc">7.4 表16（p.26）</span>
+<div class="txt">2行目（fetchのPOSTに限らず…）の「本研究の根拠」：Stripeの実験でのXHRの見逃し，<del class="b">第5.3節の追加の試行，</del>RiskIQの報告書<ins class="b">（表2）</ins><br>
+2行目の「条件の候補」：fetchのPOSTに限らず，XHR，画像<ins class="b">要素の</ins>GET，<del class="b">sendBeacon，</del>フォーム送信を対象にすること<br>
+3行目（正規宛先の…）の「本研究の根拠」：L4bの誤判定，特徴の比較<del class="r">，判定規則の比較</del></div>
+<div class="note blue">【B24】「第5.3節の追加の試行」は、12/6版にあった送信手段の追加実験（sendBeacon・画像GET・form.submit）の名残です。今回意図して削ったとのことなので、参照を消します。sendBeaconも、今の本文には根拠（報告書の記述、実験）がなくなったので候補から外す案です。画像GETは表2のグループ7、フォーム送信は5.3節の記述（fetchを経由しない通信は拡張Aで観測されない）が根拠として残ります。</div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑧d</span><span class="loc">7.4 表16の後の段落（p.27）</span>
+<div class="txt">…決済代行の一覧を保守する，サイトごとに利用する決済代行を登録するなどが考えられる<ins class="b">．</ins><del class="r">判定規則の比較で見たように，決済代行の一覧だけでは，加盟店自身が正規宛先となるAPI型を扱えない．</del><ins class="r">ただし，API型では加盟店自身が正規宛先となるため（表6），決済代行の一覧だけでは判定できない．</ins></div>
+</div>
+
+<div class="item red"><span class="tag red">論点⑥b・⑦b・⑧e</span><span class="loc">7.5 本研究の限界（p.27）</span>
+<div class="txt">1つ目の箇条の末尾：…防御も施されていないサーバを用いている．<ins class="r">JavaScriptフォーム型のフォームは通常のDOM要素で作っており，Shadow DOMを用いる実在の実装で結果が変わるかは未検証である．</ins><br><br>
+3つ目の箇条：取得部は2種類で宛先は別オリジンのsinkholeのみ，送信はfetchによる平文である（StripeではXHRも観測された）．他の送信手段は，記録の対象に含めなければ見逃すおそれがある．<del class="r">符号化，暗号化，難読化，解析の妨害，宛先の偽装，踏み台攻撃によって現れる情報送信の性質は未検証である．</del><ins class="r">第5.4.2節で再現しないとした挙動（符号化，難読化，宛先の偽装など）や，暗号化，踏み台攻撃を用いるスキマーに対する観測と判定は未検証である．</ins><br><br>
+5つ目の箇条：<del class="r">L4bは1つの規則である．追加の5規則の比較も網羅的ではない．</del><ins class="r">L4bは1つの規則であり，判定の方法を網羅したものではない．</ins>特徴の比較に含めなかった情報（宛先のパス，本文の構成，呼び出し元のスクリプトなど）で区別できる可能性がある．…</div>
+<div class="note">【⑥b】論点⑥の限界の一文です。【⑦b】再現しない挙動の一覧は5.4.2節に一本化し、ここでは参照だけにします。【⑧e】判定規則の比較の削除に合わせた修正です。</div>
+</div>
+
+<!-- ================= 参考文献・全体 ================= -->
+<h2>参考文献・全体</h2>
+
+<div class="item blue"><span class="tag blue">B25</span><span class="loc">参考文献 [8]（p.30）</span>
+<div class="txt">…%E7%AC%AC4%E5%A0%B1. <ins class="b">[Accessed 2026-12-xx]</ins></div>
+<div class="note blue">[8]だけ閲覧日がありません。URLが長いので、短いURL（記事IDまで）に切ることも検討してください。</div>
+</div>
+
+<div class="item blue"><span class="tag blue">B26</span><span class="loc">全体：表記の一括修正</span>
+<table>
+<tr><th style="width:35%">対象</th><th>修正</th></tr>
+<tr><td>半角の「, 」「. 」が混ざっている</td><td>Overleafで「, 」「. 」（半角＋空白）を検索し、全角の「，」「．」に置換。例: 1.1「進められている.」「情報が,EC」、1.3「説明する.」、4.1「侵入, 権限」、5.1「操作する.」、5.4「生じない.」など多数</td></tr>
+<tr><td>読点「、」が混ざっている</td><td>4.4「動くため、」→「，」</td></tr>
+<tr><td>誤字</td><td>5.2「MAINであるかつ」→「MAINかつ」／2.5.2「仕様規格」→「仕様」／5.5「実装した」の後に句点がない</td></tr>
+<tr><td>表記揺れ</td><td>「漏えい」（7.3）と「漏洩」（1.1, 7.3）→どちらかに統一／「わかる」と「分かる」→どちらかに統一</td></tr>
+<tr><td>図表番号</td><td>表7・表9・表13を削除し、表X（測定対象外の条件）を追加するので、番号がずれます。本文中の「表10」などを手で書いている箇所があれば <code>\ref</code> にしてください</td></tr>
+</table>
+</div>
+
+</body>
+</html>
